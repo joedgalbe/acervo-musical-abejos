@@ -1,0 +1,34 @@
+{
+  "id": "./index.html",
+  "name": "Acervo Musical Abejos",
+  "short_name": "Acervo Abejos",
+  "description": "Inventario personal colaborativo de CDs, vinilos y DVDs físicos con registro de escuchas.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121214",
+  "theme_color": "#f59e0b",
+  "lang": "es-MX",
+  "categories": ["music", "entertainment", "utilities"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

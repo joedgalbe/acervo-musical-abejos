@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#121214" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Acervo Musical Abejos</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-alt: #efefec;
+      --text: #18181b;
+      --text-muted: #71717a;
+      --border: #e4e4e0;
+      --accent: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.12);
+      --accent-text: #ffffff;
+      --danger: #dc2626;
+      --ok: #16a34a;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+    :root[data-theme="dark"] {
+      --bg: #121214;
+      --surface: #1c1c20;
+      --surface-alt: #27272d;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --border: #2e2e36;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --accent-text: #121214;
+      --danger: #ef4444;
+      --ok: #22c55e;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding-bottom: 84px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .icon-btn:active { transform: scale(0.97); }
+    .user-chip {
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .avatar-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Container */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+    }
+
+    /* Search & Filter Bar */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-box {
+      flex: 1;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      height: 42px;
+      padding: 0 34px 0 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+    }
+    .filter-toggle-btn {
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .filter-toggle-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Format quick pills */
+    .format-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .format-pills::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Expandable Filter Panel */
+    .filters-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .filters-panel.open { display: block; }
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .filters-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .field label {
+      display: block;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .field select, .field input, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .field select:focus, .field input:focus, .field textarea:focus {
+      border-color: var(--accent);
+    }
+    .filters-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Active filter tags */
+    .active-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .tag-chip button {
+      background: none;
+      border: none;
+      color: inherit;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Catalog Grid */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .catalog-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    }
+    @media (min-width: 820px) {
+      .catalog-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .album-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .album-card:active { transform: scale(0.98); }
+    .cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cover-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 2rem;
+      gap: 4px;
+    }
+    .badge-format {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(18, 18, 20, 0.78);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .badge-plays {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(18, 18, 20, 0.78);
+      color: #fbbf24;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+    .card-body {
+      padding: 10px 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-artist {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-meta {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .cond-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-Excelente { background: #22c55e; }
+    .dot-Bueno { background: #3b82f6; }
+    .dot-Regular { background: #f59e0b; }
+    .dot-Malo { background: #ef4444; }
+
+    /* Empty & Loading */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--text-muted);
+    }
+    .empty-state h3 { color: var(--text); margin: 10px 0 6px; font-size: 1rem; }
+    .empty-state p { font-size: 0.85rem; margin: 0 0 16px; }
+
+    /* Listens Feed */
+    .listen-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .listen-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .listen-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+    }
+    .listen-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .listen-info { flex: 1; min-width: 0; }
+    .listen-album { font-weight: 700; font-size: 0.9rem; }
+    .listen-artist { font-size: 0.8rem; color: var(--text-muted); }
+    .listen-user {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .listen-comment {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      background: var(--surface-alt);
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      height: 64px;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px 16px;
+    }
+    .nav-item.active { color: var(--accent); }
+    .nav-item span.nav-ico { font-size: 1.2rem; }
+    .fab-add {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      font-size: 1.6rem;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      transform: translateY(-8px);
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 560px;
+      max-height: 92dvh;
+      border-radius: 20px 20px 0 0;
+      overflow-y: auto;
+      padding: 18px 18px 26px;
+      border: 1px solid var(--border);
+    }
+    @media (min-width: 640px) {
+      .modal-sheet { border-radius: 18px; }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+    .close-btn {
+      background: var(--surface-alt);
+      border: none;
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+    .btn-block { width: 100%; }
+
+    /* Form layout */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+    .col-span-2 { grid-column: span 2; }
+    .cover-editor {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      background: var(--surface-alt);
+      padding: 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+    }
+    .cover-preview-box {
+      width: 88px;
+      height: 88px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+    }
+    .cover-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .cover-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    /* Online Cover Search Confirmation Grid */
+    .cover-results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+      max-height: 52dvh;
+      overflow-y: auto;
+    }
+    @media (min-width: 480px) {
+      .cover-results-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .cover-option {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+    .cover-option.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .cover-option img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      display: block;
+    }
+    .cover-option-caption {
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      line-height: 1.25;
+    }
+    .cover-option-caption strong {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cover-option-caption span {
+      color: var(--text-muted);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Detail view */
+    .detail-top {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .detail-cover {
+      width: 128px;
+      height: 128px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 2.4rem;
+    }
+    .detail-cover img { width: 100%; height: 100%; object-fit: cover; }
+    .detail-main { flex: 1; min-width: 0; }
+    .detail-title { font-size: 1.18rem; font-weight: 800; margin: 4px 0; }
+    .detail-artist {
+      font-size: 0.95rem;
+      color: var(--accent);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-block;
+    }
+    .detail-specs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--surface-alt);
+      padding: 12px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+    .spec-label { color: var(--text-muted); font-size: 0.72rem; }
+    .spec-val { font-weight: 600; margin-top: 1px; }
+    .detail-notes {
+      background: var(--surface-alt);
+      padding: 11px 13px;
+      border-radius: 11px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      white-space: pre-wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🐝</div>
+      <div>
+        <div class="brand-title">Acervo Musical Abejos</div>
+        <div class="brand-sub" id="sync-status">Conectando con Google Drive…</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="btn-refresh" title="Sincronizar catálogo">↻</button>
+      <button class="icon-btn" id="btn-theme" title="Cambiar tema claro/oscuro">☀️</button>
+      <button class="icon-btn" id="btn-user">
+        <span class="avatar-dot" id="user-avatar">?</span>
+        <span class="user-chip" id="user-label">Acceder</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB: CATALOGO -->
+    <section id="view-catalogo">
+      <div class="search-row">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="search" id="search-input" placeholder="Buscar título, artista, edición, notas…" />
+          <button class="clear-search" id="btn-clear-search">✕</button>
+        </div>
+        <button class="filter-toggle-btn" id="btn-toggle-filters">
+          <span>Filtros</span>
+          <span id="filter-count-badge"></span>
+        </button>
+      </div>
+
+      <div class="format-pills" id="format-pills">
+        <button class="pill active" data-format="">Todos</button>
+        <button class="pill" data-format="CD">💿 CD</button>
+        <button class="pill" data-format="Vinilo">⚫ Vinilo</button>
+        <button class="pill" data-format="DVD">📀 DVD</button>
+      </div>
+
+      <div class="filters-panel" id="filters-panel">
+        <div class="filters-grid">
+          <div class="field">
+            <label for="f-artista">Artista</label>
+            <select id="f-artista"><option value="">Todos los artistas</option></select>
+          </div>
+          <div class="field">
+            <label for="f-genero">Género musical</label>
+            <select id="f-genero"><option value="">Todos los géneros</option></select>
+          </div>
+          <div class="field">
+            <label for="f-anio">Año</label>
+            <select id="f-anio"><option value="">Todos los años</option></select>
+          </div>
+          <div class="field">
+            <label for="f-edicion">Edición</label>
+            <select id="f-edicion"><option value="">Todas las ediciones</option></select>
+          </div>
+          <div class="field">
+            <label for="f-estado">Estado físico</label>
+            <select id="f-estado">
+              <option value="">Cualquier estado</option>
+              <option value="Excelente">Excelente</option>
+              <option value="Bueno">Bueno</option>
+              <option value="Regular">Regular</option>
+              <option value="Malo">Malo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-orden">Ordenar por</label>
+            <select id="f-orden">
+              <option value="recientes">Más recientes</option>
+              <option value="artista">Artista (A-Z)</option>
+              <option value="titulo">Título (A-Z)</option>
+              <option value="anio_desc">Año (nuevo a antiguo)</option>
+              <option value="anio_asc">Año (antiguo a nuevo)</option>
+            </select>
+          </div>
+        </div>
+        <div class="filters-footer">
+          <span style="font-size:0.76rem;color:var(--text-muted)">Combina varios filtros a la vez</span>
+          <button class="btn btn-secondary" id="btn-reset-filters" style="padding:6px 12px;font-size:0.78rem;">Limpiar filtros</button>
+        </div>
+      </div>
+
+      <div class="active-tags" id="active-tags"></div>
+
+      <div class="stats-bar">
+        <span id="results-counter">0 ítems en catálogo</span>
+        <span id="total-listens-counter">0 escuchas</span>
+      </div>
+
+      <div id="catalog-container" class="catalog-grid"></div>
+    </section>
+
+    <!-- TAB: ESCUCHAS -->
+    <section id="view-escuchas" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;font-size:1.1rem;">Bitácora de Escuchas</h2>
+        <select id="f-listen-user" style="padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.8rem;">
+          <option value="">Todos los usuarios</option>
+        </select>
+      </div>
+      <div id="listens-container" class="listen-list"></div>
+    </section>
+  </main>
+
+  <!-- Barra inferior -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-catalogo">
+      <span class="nav-ico">💿</span>
+      <span>Catálogo</span>
+    </button>
+    <button class="fab-add" id="btn-open-add" title="Agregar ítem">+</button>
+    <button class="nav-item" id="nav-escuchas">
+      <span class="nav-ico">🎧</span>
+      <span>Escuchas</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: AGREGAR / EDITAR ÁLBUM -->
+  <div class="modal-backdrop" id="modal-form">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="form-modal-title">Nuevo ítem en el acervo</h2>
+        <button class="close-btn" data-close="modal-form">✕</button>
+      </div>
+      <form id="album-form">
+        <input type="hidden" id="inp-id" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="inp-formato">Formato *</label>
+            <select id="inp-formato" required>
+              <option value="CD">CD</option>
+              <option value="Vinilo">Vinilo</option>
+              <option value="DVD">DVD</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inp-estado">Estado físico *</label>
+            <select id="inp-estado" required>
+              <option value="Excelente">Excelente</option>
+              <option value="Bueno" selected>Bueno</option>
+              <option value="Regular">Regular</option>
+              <option value="Malo">Malo</option>
+            </select>
+          </div>
+
+          <div class="field col-span-2">
+            <label for="inp-titulo">Título del álbum *</label>
+            <input type="text" id="inp-titulo" required placeholder="Ej. Bocanada" />
+          </div>
+
+          <div class="field col-span-2">
+            <label for="inp-artista">Artista / Banda *</label>
+            <input type="text" id="inp-artista" required placeholder="Ej. Gustavo Cerati" list="datalist-artistas" />
+            <datalist id="datalist-artistas"></datalist>
+          </div>
+
+          <!-- Buscador y carga de portada -->
+          <div class="col-span-2">
+            <label style="display:block;font-size:0.73rem;font-weight:600;color:var(--text-muted);margin-bottom:5px;">Portada del álbum</label>
+            <div class="cover-editor">
+              <div class="cover-preview-box" id="form-cover-preview">💿</div>
+              <div class="cover-actions">
+                <button type="button" class="btn btn-primary" id="btn-search-cover" style="padding:8px 12px;font-size:0.8rem;">
+                  🔎 Buscar portada en internet
+                </button>
+                <label class="btn btn-secondary" style="padding:8px 12px;font-size:0.8rem;margin:0;">
+                  📷 Subir foto / cámara
+                  <input type="file" id="inp-file" accept="image/*" style="display:none;" />
+                </label>
+                <button type="button" id="btn-clear-cover" style="display:none;background:none;border:none;color:var(--text-muted);font-size:0.74rem;text-align:left;cursor:pointer;padding:2px 0;">
+                  Quitar portada seleccionada
+                </button>
+              </div>
+            </div>
+            <input type="hidden" id="inp-portada-url" />
+          </div>
+
+          <div class="field">
+            <label for="inp-anio">Año</label>
+            <input type="number" id="inp-anio" min="1900" max="2099" placeholder="Ej. 1999" />
+          </div>
+          <div class="field">
+            <label for="inp-genero">Género musical</label>
+            <input type="text" id="inp-genero" placeholder="Ej. Rock Alternativo" list="datalist-generos" />
+            <datalist id="datalist-generos"></datalist>
+          </div>
+
+          <div class="field col-span-2">
+            <label for="inp-edicion">Edición</label>
+            <input type="text" id="inp-edicion" placeholder="Ej. Primera edición Argentina / Remaster 2016" />
+          </div>
+
+          <div class="field col-span-2">
+            <label for="inp-notas">Notas</label>
+            <textarea id="inp-notas" rows="3" placeholder="Detalles del libreto, dedicatorias, dónde se consiguió…"></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;gap:10px;">
+          <button type="button" class="btn btn-secondary" data-close="modal-form" style="flex:1;">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-album" style="flex:2;">Guardar en Drive</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMACIÓN DE PORTADA ENCONTRADA EN INTERNET -->
+  <div class="modal-backdrop" id="modal-cover-confirm" style="z-index:75;">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Confirmar portada</h2>
+        <button class="close-btn" data-close="modal-cover-confirm">✕</button>
+      </div>
+      <p id="cover-search-status" style="margin:0 0 8px;font-size:0.84rem;color:var(--text-muted);">
+        Selecciona la portada correcta y confirma para colocarla en tu registro:
+      </p>
+      <div id="cover-results-grid" class="cover-results-grid"></div>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button type="button" class="btn btn-secondary" data-close="modal-cover-confirm" style="flex:1;">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-confirm-cover" disabled style="flex:2;">Usar portada seleccionada</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALLE DEL ÁLBUM + ESCUCHAS -->
+  <div class="modal-backdrop" id="modal-detail">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="detail-header-format">Ficha del álbum</h2>
+        <button class="close-btn" data-close="modal-detail">✕</button>
+      </div>
+      <div id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: USUARIO GOOGLE -->
+  <div class="modal-backdrop" id="modal-login">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Cuenta de Usuario</h2>
+        <button class="close-btn" data-close="modal-login">✕</button>
+      </div>
+      <div id="login-body"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================= CONFIGURACIÓN OFICIAL ================= */
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzAuPvowo7-mJkifCoyQx2YS9R0PoBh2rzrlgzRURqcwGwRBPzuUl9VcWBsOm1hZFykdw/exec';
+    const GOOGLE_CLIENT_ID = '154601747050-ngmeuit6fdsl4sd8ubhvnm918bs9c2ui.apps.googleusercontent.com';
+
+    /* ================= ESTADO DE LA APP ================= */
+    const state = {
+      catalogo: [],
+      escuchas: [],
+      currentUser: null, // { email, nombre, picture, idToken }
+      filters: {
+        q: '',
+        formato: '',
+        artista: '',
+        genero: '',
+        anio: '',
+        edicion: '',
+        estado: '',
+        orden: 'recientes',
+        listenUser: ''
+      },
+      pendingBase64: null,
+      pendingMime: null,
+      selectedOnlineCover: null,
+      activeAlbumId: null
+    };
+
+    /* ================= UTILIDADES ================= */
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg, ms = 3000) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), ms);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleDateString('es-MX', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+      bd.addEventListener('click', (e) => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+
+    /* ================= TEMA CLARO / OSCURO ================= */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('abejos_theme', theme);
+      $('btn-theme').textContent = theme === 'dark' ? '☀️' : '🌙';
+      $('meta-theme-color').setAttribute('content', theme === 'dark' ? '#121214' : '#f7f7f5');
+    }
+
+    $('btn-theme').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    applyTheme(localStorage.getItem('abejos_theme') || 'dark');
+
+    /* ================= AUTENTICACIÓN GOOGLE ================= */
+    function decodeJwtPayload(token) {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(
+          atob(base64).split('').map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')
+        );
+        return JSON.parse(jsonPayload);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadSavedUser() {
+      try {
+        const raw = localStorage.getItem('abejos_user');
+        if (raw) state.currentUser = JSON.parse(raw);
+      } catch (e) {}
+      updateUserHeader();
+    }
+
+    function updateUserHeader() {
+      const u = state.currentUser;
+      if (u && u.email) {
+        $('user-avatar').textContent = (u.nombre || u.email)[0].toUpperCase();
+        $('user-label').textContent = u.nombre.split(' ')[0];
+      } else {
+        $('user-avatar').textContent = '?';
+        $('user-label').textContent = 'Acceder';
+      }
+    }
+
+    function handleGoogleCredential(response) {
+      const payload = decodeJwtPayload(response.credential);
+      if (!payload || !payload.email) {
+        showToast('No se pudo leer la cuenta de Google.');
+        return;
+      }
+      state.currentUser = {
+        email: payload.email,
+        nombre: payload.name || payload.given_name || payload.email.split('@')[0],
+        picture: payload.picture || '',
+        idToken: response.credential
+      };
+      localStorage.setItem('abejos_user', JSON.stringify(state.currentUser));
+      updateUserHeader();
+      closeModal('modal-login');
+      showToast('Sesión iniciada como ' + state.currentUser.nombre);
+    }
+
+    function renderLoginModal() {
+      const box = $('login-body');
+      const u = state.currentUser;
+      if (u && u.email) {
+        box.innerHTML = `
+          <div style="background:var(--surface-alt);padding:14px;border-radius:12px;margin-bottom:14px;">
+            <div style="font-weight:700;font-size:1rem;">${escapeHtml(u.nombre)}</div>
+            <div style="font-size:0.84rem;color:var(--text-muted);">${escapeHtml(u.email)}</div>
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 14px;">
+            Tus registros de discos y escuchas quedarán guardados a tu nombre en Acervo Musical Abejos.
+          </p>
+          <button class="btn btn-danger btn-block" id="btn-logout">Cerrar sesión</button>
+        `;
+        $('btn-logout').onclick = () => {
+          state.currentUser = null;
+          localStorage.removeItem('abejos_user');
+          updateUserHeader();
+          closeModal('modal-login');
+          showToast('Sesión cerrada');
+        };
+      } else {
+        box.innerHTML = `
+          <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 16px;line-height:1.45;">
+            Inicia sesión con tu cuenta de Google para registrar nuevos discos o anotar escuchas a tu nombre.
+          </p>
+          <div id="google-btn-container" style="display:flex;justify-content:center;min-height:44px;margin-bottom:10px;"></div>
+          <div id="google-fallback-note" style="font-size:0.75rem;color:var(--text-muted);text-align:center;"></div>
+        `;
+        if (window.google && google.accounts && google.accounts.id) {
+          google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleGoogleCredential,
+            auto_select: false
+          });
+          google.accounts.id.renderButton($('google-btn-container'), {
+            theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'filled_black' : 'outline',
+            size: 'large',
+            shape: 'pill',
+            text: 'signin_with',
+            locale: 'es'
+          });
+        } else {
+          $('google-fallback-note').textContent = 'Cargando botón oficial de Google… verifica tu conexión a internet.';
+        }
+      }
+      openModal('modal-login');
+    }
+
+    $('btn-user').addEventListener('click', renderLoginModal);
+
+    function ensureLoggedIn() {
+      if (state.currentUser && state.currentUser.email) return true;
+      showToast('Inicia sesión con Google primero');
+      renderLoginModal();
+      return false;
+    }
+
+    /* ================= CONEXIÓN CON GOOGLE SHEETS / DRIVE ================= */
+    async function syncFromDrive(silent = false) {
+      if (!silent) $('sync-status').textContent = 'Sincronizando…';
+      try {
+        const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now());
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'Error al leer la hoja');
+
+        state.catalogo = Array.isArray(data.catalogo) ? data.catalogo : [];
+        state.escuchas = Array.isArray(data.escuchas) ? data.escuchas : [];
+
+        localStorage.setItem('abejos_cache', JSON.stringify({
+          catalogo: state.catalogo,
+          escuchas: state.escuchas
+        }));
+
+        $('sync-status').textContent = `${state.catalogo.length} ítems · En línea`;
+        populateDynamicSelects();
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        $('sync-status').textContent = 'Modo sin conexión (caché)';
+        if (!silent) showToast('No se pudo conectar con Drive: ' + err.message);
+      }
+    }
+
+    async function postToDrive(payload) {
+      const u = state.currentUser || {};
+      const body = Object.assign({}, payload, {
+        idToken: u.idToken || '',
+        userEmail: u.email || '',
+        userName: u.nombre || ''
+      });
+
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Error al guardar en Google Drive');
+      return data;
+    }
+
+    $('btn-refresh').addEventListener('click', () => {
+      syncFromDrive(false);
+      showToast('Actualizando catálogo…');
+    });
+
+    /* ================= FILTROS Y RENDERIZADO ================= */
+    function uniqueSorted(arr) {
+      return [...new Set(arr.map((v) => String(v || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+    }
+
+    function populateDynamicSelects() {
+      const artistas = uniqueSorted(state.catalogo.map((i) => i.Artista));
+      const generos = uniqueSorted(state.catalogo.map((i) => i.Genero));
+      const ediciones = uniqueSorted(state.catalogo.map((i) => i.Edicion));
+      const anios = uniqueSorted(state.catalogo.map((i) => i['Año'])).reverse();
+      const usuarios = uniqueSorted(state.escuchas.map((e) => e.Usuario_Nombre || e.Usuario_Email));
+
+      const fillSelect = (id, items, defaultLabel, currentVal) => {
+        const sel = $(id);
+        sel.innerHTML = `<option value="">${defaultLabel}</option>` +
+          items.map((x) => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
+        sel.value = items.includes(currentVal) ? currentVal : '';
+      };
+
+      fillSelect('f-artista', artistas, 'Todos los artistas', state.filters.artista);
+      fillSelect('f-genero', generos, 'Todos los géneros', state.filters.genero);
+      fillSelect('f-anio', anios, 'Todos los años', state.filters.anio);
+      fillSelect('f-edicion', ediciones, 'Todas las ediciones', state.filters.edicion);
+      fillSelect('f-listen-user', usuarios, 'Todos los usuarios', state.filters.listenUser);
+
+      $('datalist-artistas').innerHTML = artistas.map((a) => `<option value="${escapeHtml(a)}"></option>`).join('');
+      $('datalist-generos').innerHTML = generos.map((g) => `<option value="${escapeHtml(g)}"></option>`).join('');
+    }
+
+    function getPlayCountMap() {
+      const map = {};
+      for (const e of state.escuchas) {
+        map[e.ID_Album] = (map[e.ID_Album] || 0) + 1;
+      }
+      return map;
+    }
+
+    function renderActiveFilterTags() {
+      const tags = [];
+      const f = state.filters;
+      if (f.artista) tags.push(['artista', 'Artista: ' + f.artista]);
+      if (f.genero) tags.push(['genero', 'Género: ' + f.genero]);
+      if (f.anio) tags.push(['anio', 'Año: ' + f.anio]);
+      if (f.edicion) tags.push(['edicion', 'Edición: ' + f.edicion]);
+      if (f.estado) tags.push(['estado', 'Estado: ' + f.estado]);
+
+      $('filter-count-badge').textContent = tags.length ? `(${tags.length})` : '';
+      $('btn-toggle-filters').classList.toggle('active', tags.length > 0 || $('filters-panel').classList.contains('open'));
+
+      $('active-tags').innerHTML = tags.map(([key, label]) => `
+        <span class="tag-chip">
+          ${escapeHtml(label)}
+          <button data-clear-filter="${key}" title="Quitar filtro">✕</button>
+        </span>
+      `).join('');
+
+      $('active-tags').querySelectorAll('[data-clear-filter]').forEach((btn) => {
+        btn.onclick = () => {
+          const k = btn.dataset.clearFilter;
+          state.filters[k] = '';
+          if ($('f-' + k)) $('f-' + k).value = '';
+          renderAll();
+        };
+      });
+    }
+
+    function renderCatalog() {
+      renderActiveFilterTags();
+      const f = state.filters;
+      const q = f.q.toLowerCase().trim();
+      const playCounts = getPlayCountMap();
+
+      let list = state.catalogo.filter((item) => {
+        if (f.formato && item.Formato !== f.formato) return false;
+        if (f.artista && item.Artista !== f.artista) return false;
+        if (f.genero && item.Genero !== f.genero) return false;
+        if (f.anio && String(item['Año']) !== String(f.anio)) return false;
+        if (f.edicion && item.Edicion !== f.edicion) return false;
+        if (f.estado && item.Estado_Fisico !== f.estado) return false;
+
+        if (q) {
+          const haystack = [
+            item.Titulo, item.Artista, item['Año'], item.Edicion,
+            item.Genero, item.Estado_Fisico, item.Formato, item.Notas
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list = [...list];
+      if (f.orden === 'recientes') list.reverse();
+      else if (f.orden === 'artista') list.sort((a, b) => (a.Artista || '').localeCompare(b.Artista || '', 'es'));
+      else if (f.orden === 'titulo') list.sort((a, b) => (a.Titulo || '').localeCompare(b.Titulo || '', 'es'));
+      else if (f.orden === 'anio_desc') list.sort((a, b) => (parseInt(b['Año']) || 0) - (parseInt(a['Año']) || 0));
+      else if (f.orden === 'anio_asc') list.sort((a, b) => (parseInt(a['Año']) || 9999) - (parseInt(b['Año']) || 9999));
+
+      $('results-counter').textContent = `${list.length} de ${state.catalogo.length} ítems`;
+      $('total-listens-counter').textContent = `${state.escuchas.length} escuchas registradas`;
+
+      const container = $('catalog-container');
+      if (list.length === 0) {
+        container.className = '';
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:2.2rem;">🐝</div>
+            <h3>${state.catalogo.length === 0 ? 'Tu acervo está listo para estrenarse' : 'Sin coincidencias con estos filtros'}</h3>
+            <p>${state.catalogo.length === 0
+              ? 'Toca el botón central (+) para registrar tu primer CD, vinilo o DVD físico.'
+              : 'Prueba limpiando la búsqueda o cambiando los filtros seleccionados.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.className = 'catalog-grid';
+      container.innerHTML = list.map((item) => {
+        const plays = playCounts[item.ID] || 0;
+        const icon = item.Formato === 'Vinilo' ? '⚫' : (item.Formato === 'DVD' ? '📀' : '💿');
+        const coverHtml = item.Portada_URL
+          ? `<img src="${escapeHtml(item.Portada_URL)}" alt="${escapeHtml(item.Titulo)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="cover-placeholder" style="display:none;">${icon}</div>`
+          : `<div class="cover-placeholder">${icon}</div>`;
+
+        return `
+          <article class="album-card" data-album-id="${escapeHtml(item.ID)}">
+            <div class="cover-wrap">
+              ${coverHtml}
+              <span class="badge-format">${escapeHtml(item.Formato || 'CD')}</span>
+              ${plays > 0 ? `<span class="badge-plays">🎧 ${plays}</span>` : ''}
+            </div>
+            <div class="card-body">
+              <div class="card-title">${escapeHtml(item.Titulo)}</div>
+              <div class="card-artist">${escapeHtml(item.Artista)}</div>
+              <div class="card-meta">
+                <span>${escapeHtml(item['Año'] || '—')}</span>
+                <span class="cond-dot">
+                  <span class="dot dot-${escapeHtml(item.Estado_Fisico || 'Bueno')}"></span>
+                  ${escapeHtml(item.Estado_Fisico || 'Bueno')}
+                </span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.album-card').forEach((card) => {
+        card.addEventListener('click', () => openAlbumDetail(card.dataset.albumId));
+      });
+    }
+
+    function renderListensView() {
+      const container = $('listens-container');
+      const albumMap = Object.fromEntries(state.catalogo.map((a) => [a.ID, a]));
+      const fUser = state.filters.listenUser;
+
+      let list = [...state.escuchas].reverse();
+      if (fUser) {
+        list = list.filter((e) => (e.Usuario_Nombre || e.Usuario_Email) === fUser);
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:2rem;">🎧</div>
+            <h3>Aún no hay escuchas registradas</h3>
+            <p>Abre cualquier disco del catálogo y pulsa "Registrar escucha" cada vez que lo reproduzcan.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((e) => {
+        const alb = albumMap[e.ID_Album];
+        const thumb = (alb && alb.Portada_URL)
+          ? `<img src="${escapeHtml(alb.Portada_URL)}" referrerpolicy="no-referrer" alt="" />`
+          : '💿';
+        return `
+          <div class="listen-card" data-open-album="${escapeHtml(e.ID_Album)}" style="cursor:pointer;">
+            <div class="listen-thumb">${thumb}</div>
+            <div class="listen-info">
+              <div class="listen-album">${escapeHtml(e.Titulo_Album || (alb && alb.Titulo) || 'Álbum')}</div>
+              <div class="listen-artist">${escapeHtml(e.Artista || (alb && alb.Artista) || '')}</div>
+              <div class="listen-user">
+                👤 <strong>${escapeHtml(e.Usuario_Nombre || e.Usuario_Email)}</strong> · ${escapeHtml(formatDate(e.Fecha_Hora))}
+              </div>
+              ${e.Comentario ? `<div class="listen-comment">“${escapeHtml(e.Comentario)}”</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-open-album]').forEach((el) => {
+        el.onclick = () => {
+          if (albumMap[el.dataset.openAlbum]) openAlbumDetail(el.dataset.openAlbum);
+        };
+      });
+    }
+
+    function renderAll() {
+      renderCatalog();
+      renderListensView();
+    }
+
+    /* ================= EVENTOS DE BÚSQUEDA Y FILTROS ================= */
+    $('search-input').addEventListener('input', (e) => {
+      state.filters.q = e.target.value;
+      $('btn-clear-search').style.display = e.target.value ? 'block' : 'none';
+      renderCatalog();
+    });
+    $('btn-clear-search').addEventListener('click', () => {
+      $('search-input').value = '';
+      state.filters.q = '';
+      $('btn-clear-search').style.display = 'none';
+      renderCatalog();
+    });
+
+    $('btn-toggle-filters').addEventListener('click', () => {
+      $('filters-panel').classList.toggle('open');
+      renderActiveFilterTags();
+    });
+
+    $('format-pills').querySelectorAll('.pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        $('format-pills').querySelectorAll('.pill').forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        state.filters.formato = pill.dataset.format;
+        renderCatalog();
+      });
+    });
+
+    ['artista', 'genero', 'anio', 'edicion', 'estado', 'orden'].forEach((k) => {
+      $('f-' + k).addEventListener('change', (e) => {
+        state.filters[k] = e.target.value;
+        renderCatalog();
+      });
+    });
+
+    $('btn-reset-filters').addEventListener('click', () => {
+      state.filters = Object.assign(state.filters, {
+        q: '', formato: '', artista: '', genero: '', anio: '', edicion: '', estado: '', orden: 'recientes'
+      });
+      $('search-input').value = '';
+      $('btn-clear-search').style.display = 'none';
+      ['artista', 'genero', 'anio', 'edicion', 'estado'].forEach((k) => $('f-' + k).value = '');
+      $('f-orden').value = 'recientes';
+      $('format-pills').querySelectorAll('.pill').forEach((p) => p.classList.toggle('active', p.dataset.format === ''));
+      renderCatalog();
+    });
+
+    $('f-listen-user').addEventListener('change', (e) => {
+      state.filters.listenUser = e.target.value;
+      renderListensView();
+    });
+
+    /* ================= NAVEGACIÓN INFERIOR ================= */
+    function switchTab(tab) {
+      const isCat = tab === 'catalogo';
+      $('view-catalogo').style.display = isCat ? 'block' : 'none';
+      $('view-escuchas').style.display = isCat ? 'none' : 'block';
+      $('nav-catalogo').classList.toggle('active', isCat);
+      $('nav-escuchas').classList.toggle('active', !isCat);
+    }
+    $('nav-catalogo').onclick = () => switchTab('catalogo');
+    $('nav-escuchas').onclick = () => switchTab('escuchas');
+
+    /* ================= BÚSQUEDA DE PORTADA EN INTERNET CON CONFIRMACIÓN ================= */
+    async function searchCoversOnline(titulo, artista) {
+      const query = `${artista} ${titulo}`.trim();
+      const results = [];
+
+      // Fuente 1: iTunes Search API (alta resolución 600x600)
+      try {
+        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=album&limit=8`;
+        const resp = await fetch(url);
+        const json = await resp.json();
+        if (json && Array.isArray(json.results)) {
+          for (const r of json.results) {
+            if (r.artworkUrl100) {
+              results.push({
+                coverUrl: r.artworkUrl100.replace('100x100bb', '600x600bb'),
+                thumbUrl: r.artworkUrl100.replace('100x100bb', '300x300bb'),
+                title: r.collectionName || titulo,
+                artist: r.artistName || artista,
+                year: r.releaseDate ? r.releaseDate.slice(0, 4) : '',
+                genre: r.primaryGenreName || ''
+              });
+            }
+          }
+        }
+      } catch (e) {
+        console.warn('iTunes search warning:', e);
+      }
+
+      // Fuente 2 (respaldo complementario): MusicBrainz + Cover Art Archive si hubo pocos resultados
+      if (results.length < 4) {
+        try {
+          const mbQuery = `release:"${titulo}" AND artist:"${artista}"`;
+          const mbUrl = `https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(mbQuery)}&fmt=json&limit=4`;
+          const mbResp = await fetch(mbUrl);
+          const mbJson = await mbResp.json();
+          if (mbJson && Array.isArray(mbJson.releases)) {
+            for (const rel of mbJson.releases) {
+              const caa = `https://coverartarchive.org/release/${rel.id}/front-500`;
+              results.push({
+                coverUrl: caa,
+                thumbUrl: caa,
+                title: rel.title || titulo,
+                artist: (rel['artist-credit'] && rel['artist-credit'][0] && rel['artist-credit'][0].name) || artista,
+                year: rel.date ? rel.date.slice(0, 4) : '',
+                genre: ''
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      return results;
+    }
+
+    $('btn-search-cover').addEventListener('click', async () => {
+      const titulo = $('inp-titulo').value.trim();
+      const artista = $('inp-artista').value.trim();
+      if (!titulo && !artista) {
+        showToast('Escribe primero el título o el artista para buscar la portada');
+        $('inp-titulo').focus();
+        return;
+      }
+
+      state.selectedOnlineCover = null;
+      $('btn-confirm-cover').disabled = true;
+      $('cover-results-grid').innerHTML = '';
+      $('cover-search-status').textContent = `Buscando portadas para "${artista} - ${titulo}"…`;
+      openModal('modal-cover-confirm');
+
+      const found = await searchCoversOnline(titulo, artista);
+      if (found.length === 0) {
+        $('cover-search-status').textContent = 'No se encontraron portadas para esa búsqueda. Prueba ajustando el nombre o sube una foto.';
+        return;
+      }
+
+      $('cover-search-status').textContent = 'Toca la portada que corresponda a tu edición y pulsa confirmar:';
+      $('cover-results-grid').innerHTML = found.map((c, idx) => `
+        <div class="cover-option" data-idx="${idx}">
+          <img src="${escapeHtml(c.thumbUrl)}" alt="${escapeHtml(c.title)}" referrerpolicy="no-referrer"
+               onerror="this.closest('.cover-option').style.display='none';" />
+          <div class="cover-option-caption">
+            <strong>${escapeHtml(c.title)}</strong>
+            <span>${escapeHtml(c.artist)} ${c.year ? '· ' + escapeHtml(c.year) : ''}</span>
+          </div>
+        </div>
+      `).join('');
+
+      $('cover-results-grid').querySelectorAll('.cover-option').forEach((card) => {
+        card.addEventListener('click', () => {
+          $('cover-results-grid').querySelectorAll('.cover-option').forEach((el) => el.classList.remove('selected'));
+          card.classList.add('selected');
+          state.selectedOnlineCover = found[Number(card.dataset.idx)];
+          $('btn-confirm-cover').disabled = false;
+        });
+      });
+    });
+
+    $('btn-confirm-cover').addEventListener('click', () => {
+      const chosen = state.selectedOnlineCover;
+      if (!chosen) return;
+
+      state.pendingBase64 = null;
+      state.pendingMime = null;
+      $('inp-portada-url').value = chosen.coverUrl;
+      updateCoverPreview(chosen.coverUrl);
+
+      // Si el usuario aún no había llenado año o género, sugerirlos suavemente sin sobrescribir lo ya escrito
+      if (!$('inp-anio').value && chosen.year) $('inp-anio').value = chosen.year;
+      if (!$('inp-genero').value && chosen.genre) $('inp-genero').value = chosen.genre;
+
+      closeModal('modal-cover-confirm');
+      showToast('Portada confirmada');
+    });
+
+    /* ================= SUBIDA DE FOTO DESDE CELULAR ================= */
+    function updateCoverPreview(src) {
+      if (src) {
+        $('form-cover-preview').innerHTML = `<img src="${escapeHtml(src)}" referrerpolicy="no-referrer" alt="Vista previa" />`;
+        $('btn-clear-cover').style.display = 'inline-block';
+      } else {
+        $('form-cover-preview').innerHTML = '💿';
+        $('btn-clear-cover').style.display = 'none';
+      }
+    }
+
+    $('btn-clear-cover').addEventListener('click', () => {
+      state.pendingBase64 = null;
+      state.pendingMime = null;
+      $('inp-portada-url').value = '';
+      $('inp-file').value = '';
+      updateCoverPreview('');
+    });
+
+    $('inp-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 800;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+
+          state.pendingBase64 = dataUrl;
+          state.pendingMime = 'image/jpeg';
+          $('inp-portada-url').value = '';
+          updateCoverPreview(dataUrl);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    /* ================= CREAR Y EDITAR ÁLBUM ================= */
+    function openAlbumForm(album = null) {
+      if (!ensureLoggedIn()) return;
+
+      state.pendingBase64 = null;
+      state.pendingMime = null;
+      $('inp-file').value = '';
+
+      if (album) {
+        $('form-modal-title').textContent = 'Editar ítem';
+        $('inp-id').value = album.ID;
+        $('inp-formato').value = album.Formato || 'CD';
+        $('inp-estado').value = album.Estado_Fisico || 'Bueno';
+        $('inp-titulo').value = album.Titulo || '';
+        $('inp-artista').value = album.Artista || '';
+        $('inp-anio').value = album['Año'] || '';
+        $('inp-genero').value = album.Genero || '';
+        $('inp-edicion').value = album.Edicion || '';
+        $('inp-notas').value = album.Notas || '';
+        $('inp-portada-url').value = album.Portada_URL || '';
+        updateCoverPreview(album.Portada_URL || '');
+      } else {
+        $('form-modal-title').textContent = 'Nuevo ítem en el acervo';
+        $('album-form').reset();
+        $('inp-id').value = '';
+        $('inp-portada-url').value = '';
+        updateCoverPreview('');
+      }
+
+      openModal('modal-form');
+    }
+
+    $('btn-open-add').addEventListener('click', () => openAlbumForm(null));
+
+    $('album-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!ensureLoggedIn()) return;
+
+      const btn = $('btn-save-album');
+      const isEdit = Boolean($('inp-id').value);
+      btn.disabled = true;
+      btn.textContent = 'Guardando…';
+
+      const item = {
+        ID: $('inp-id').value,
+        Formato: $('inp-formato').value,
+        Portada_URL: $('inp-portada-url').value,
+        Titulo: $('inp-titulo').value.trim(),
+        Artista: $('inp-artista').value.trim(),
+        'Año': $('inp-anio').value.trim(),
+        Genero: $('inp-genero').value.trim(),
+        Edicion: $('inp-edicion').value.trim(),
+        Estado_Fisico: $('inp-estado').value,
+        Notas: $('inp-notas').value.trim()
+      };
+
+      try {
+        const res = await postToDrive({
+          action: isEdit ? 'updateAlbum' : 'addAlbum',
+          item: item,
+          portadaBase64: state.pendingBase64,
+          portadaMimeType: state.pendingMime
+        });
+
+        if (isEdit) {
+          const idx = state.catalogo.findIndex((a) => a.ID === item.ID);
+          if (idx > -1) state.catalogo[idx] = res.item;
+        } else {
+          state.catalogo.push(res.item);
+        }
+
+        populateDynamicSelects();
+        renderAll();
+        closeModal('modal-form');
+        showToast(isEdit ? 'Álbum actualizado' : 'Álbum guardado en Google Drive');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar en Drive';
+      }
+    });
+
+    /* ================= DETALLE Y REGISTRO DE ESCUCHA ================= */
+    function openAlbumDetail(albumId) {
+      const album = state.catalogo.find((a) => a.ID === albumId);
+      if (!album) return;
+      state.activeAlbumId = albumId;
+
+      const albumListens = state.escuchas
+        .filter((e) => e.ID_Album === albumId)
+        .reverse();
+
+      $('detail-header-format').textContent = `${album.Formato || 'CD'} · Ficha del acervo`;
+
+      const icon = album.Formato === 'Vinilo' ? '⚫' : (album.Formato === 'DVD' ? '📀' : '💿');
+      const coverHtml = album.Portada_URL
+        ? `<img src="${escapeHtml(album.Portada_URL)}" referrerpolicy="no-referrer" alt="${escapeHtml(album.Titulo)}" />`
+        : icon;
+
+      $('detail-content').innerHTML = `
+        <div class="detail-top">
+          <div class="detail-cover">${coverHtml}</div>
+          <div class="detail-main">
+            <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">${escapeHtml(album.Formato || 'CD')}</div>
+            <div class="detail-title">${escapeHtml(album.Titulo)}</div>
+            <div class="detail-artist" id="detail-filter-artist" title="Ver todos los álbumes de este artista">
+              ${escapeHtml(album.Artista)} →
+            </div>
+            <div style="margin-top:8px;font-size:0.8rem;" class="cond-dot">
+              <span class="dot dot-${escapeHtml(album.Estado_Fisico || 'Bueno')}"></span>
+              Estado: ${escapeHtml(album.Estado_Fisico || 'Bueno')}
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-specs">
+          <div>
+            <div class="spec-label">Año</div>
+            <div class="spec-val">${escapeHtml(album['Año'] || '—')}</div>
+          </div>
+          <div>
+            <div class="spec-label">Género</div>
+            <div class="spec-val">${escapeHtml(album.Genero || '—')}</div>
+          </div>
+          <div style="grid-column:span 2;">
+            <div class="spec-label">Edición</div>
+            <div class="spec-val">${escapeHtml(album.Edicion || 'Estándar / Sin especificar')}</div>
+          </div>
+          <div style="grid-column:span 2;">
+            <div class="spec-label">Registrado por</div>
+            <div class="spec-val" style="font-weight:400;font-size:0.78rem;">
+              ${escapeHtml(album.Registrado_Por || '—')}
+            </div>
+          </div>
+        </div>
+
+        ${album.Notas ? `<div class="detail-notes">${escapeHtml(album.Notas)}</div>` : ''}
+
+        <!-- Registrar escucha -->
+        <div style="background:var(--surface-alt);border:1px solid var(--border);padding:12px;border-radius:13px;margin-bottom:16px;">
+          <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;">🎧 Registrar nueva escucha</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="inp-listen-comment" placeholder="Comentario opcional (ej. Con amigos, pista favorita…)"
+                   style="flex:1;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.84rem;" />
+            <button class="btn btn-primary" id="btn-add-listen" style="white-space:nowrap;">Escuchado</button>
+          </div>
+        </div>
+
+        <!-- Historial de escuchas de este álbum -->
+        <div style="margin-bottom:16px;">
+          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px;">
+            Historial de este álbum (${albumListens.length})
+          </div>
+          ${albumListens.length === 0
+            ? `<div style="font-size:0.8rem;color:var(--text-muted);">Aún no se han registrado escuchas para este disco.</div>`
+            : `<div style="display:flex;flex-direction:column;gap:7px;max-height:180px;overflow-y:auto;">
+                ${albumListens.map((l) => `
+                  <div style="background:var(--surface-alt);padding:8px 11px;border-radius:9px;font-size:0.79rem;">
+                    <div><strong>${escapeHtml(l.Usuario_Nombre || l.Usuario_Email)}</strong> · <span style="color:var(--text-muted);">${escapeHtml(formatDate(l.Fecha_Hora))}</span></div>
+                    ${l.Comentario ? `<div style="margin-top:3px;">“${escapeHtml(l.Comentario)}”</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>`
+          }
+        </div>
+
+        <div style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
+          <button class="btn btn-secondary" id="btn-edit-album" style="flex:1;">✏️ Editar</button>
+          <button class="btn btn-danger" id="btn-delete-album">🗑️ Eliminar</button>
+        </div>
+      `;
+
+      $('detail-filter-artist').onclick = () => {
+        closeModal('modal-detail');
+        state.filters.artista = album.Artista;
+        $('f-artista').value = album.Artista;
+        switchTab('catalogo');
+        renderCatalog();
+        showToast('Mostrando álbumes de ' + album.Artista);
+      };
+
+      $('btn-edit-album').onclick = () => {
+        closeModal('modal-detail');
+        openAlbumForm(album);
+      };
+
+      $('btn-delete-album').onclick = async () => {
+        if (!ensureLoggedIn()) return;
+        if (!confirm(`¿Eliminar "${album.Titulo}" del catálogo en Google Drive?`)) return;
+        const btn = $('btn-delete-album');
+        btn.disabled = true;
+        btn.textContent = 'Eliminando…';
+        try {
+          await postToDrive({ action: 'deleteAlbum', id: album.ID });
+          state.catalogo = state.catalogo.filter((a) => a.ID !== album.ID);
+          populateDynamicSelects();
+          renderAll();
+          closeModal('modal-detail');
+          showToast('Ítem eliminado');
+        } catch (err) {
+          showToast(err.message);
+          btn.disabled = false;
+          btn.textContent = '🗑️ Eliminar';
+        }
+      };
+
+      $('btn-add-listen').onclick = async () => {
+        if (!ensureLoggedIn()) return;
+        const btn = $('btn-add-listen');
+        const comment = $('inp-listen-comment').value.trim();
+        btn.disabled = true;
+        btn.textContent = '…';
+        try {
+          const res = await postToDrive({
+            action: 'addListen',
+            listen: {
+              ID_Album: album.ID,
+              Titulo_Album: album.Titulo,
+              Artista: album.Artista,
+              Comentario: comment
+            }
+          });
+          state.escuchas.push(res.listen);
+          populateDynamicSelects();
+          renderAll();
+          openAlbumDetail(album.ID);
+          showToast('¡Escucha registrada!');
+        } catch (err) {
+          showToast(err.message);
+          btn.disabled = false;
+          btn.textContent = 'Escuchado';
+        }
+      };
+
+      openModal('modal-detail');
+    }
+
+    /* ================= ARRANQUE Y SERVICE WORKER ================= */
+    (function init() {
+      loadSavedUser();
+      try {
+        const cached = JSON.parse(localStorage.getItem('abejos_cache') || 'null');
+        if (cached) {
+          state.catalogo = cached.catalogo || [];
+          state.escuchas = cached.escuchas || [];
+          populateDynamicSelects();
+          renderAll();
+        }
+      } catch (e) {}
+
+      syncFromDrive(true);
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
