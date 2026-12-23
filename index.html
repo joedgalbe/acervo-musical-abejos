@@ -110,7 +110,8 @@
       position: relative;
       display: grid;
       grid-template-columns: 3fr 1fr;
-      min-height: 184px;
+      height: 176px;
+      max-height: 184px;
       border-radius: 18px;
       overflow: hidden;
       border: 1.5px solid var(--ticket-border, #d4af37);
@@ -166,14 +167,16 @@
 
     .ticket-stub {
       position: relative;
-      padding: 14px 12px;
+      padding: 12px 10px;
       background: var(--surface-alt);
       border-left: 2px dashed var(--ticket-border, #d4af37);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 0.76rem;
+      gap: 6px;
+      font-size: 0.74rem;
+      min-width: 0;
+      overflow: hidden;
     }
     .ticket-stub::before,
     .ticket-stub::after {
@@ -1505,6 +1508,13 @@
       renderConcerts();
     }
 
+    function shortVenueName(venue) {
+      const raw = String(venue || '').trim();
+      if (!raw) return 'Por definir';
+      const firstPart = raw.split(',')[0].trim();
+      return firstPart || raw;
+    }
+
     function renderConcerts() {
       const fin = state.filters.finish;
       const list = state.concerts.filter((c) => !fin || c.acabado === fin);
@@ -1521,7 +1531,7 @@
               </div>
             </div>
             <aside class="ticket-stub">
-              <div><div class="stub-label">Venue</div><div class="stub-val">${escapeHtml(c.venue || 'Por definir')}</div></div>
+              <div><div class="stub-label">Venue</div><div class="stub-val line-clamp-3">${escapeHtml(shortVenueName(c.venue))}</div></div>
               <div><div class="stub-label">Fecha</div><div class="stub-val">${escapeHtml(c.fecha || '—')}</div></div>
               <div><div class="stub-label">Hora</div><div class="stub-val">${escapeHtml(c.hora || '—')}</div></div>
             </aside>
@@ -1551,7 +1561,11 @@
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--ticket-border)]">${c.acabado === 'silver' ? 'Plateado' : 'Dorado'}</span>
           </div>
           <div class="grid grid-cols-2 gap-2 text-xs bg-[var(--surface)]/70 p-3 rounded-xl border border-[var(--border)]">
-            <div class="col-span-2"><div class="stub-label">Venue</div><div class="stub-val">${escapeHtml(c.venue || '—')}</div></div>
+            <div class="col-span-2">
+              <div class="stub-label">Venue</div>
+              <div class="stub-val">${escapeHtml(shortVenueName(c.venue))}</div>
+              ${c.venue ? `<div class="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">${escapeHtml(c.venue)}</div>` : ''}
+            </div>
             <div><div class="stub-label">Fecha</div><div class="stub-val">${escapeHtml(c.fecha || '—')}</div></div>
             <div><div class="stub-label">Hora</div><div class="stub-val">${escapeHtml(c.hora || '—')}</div></div>
           </div>
