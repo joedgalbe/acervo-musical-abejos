@@ -1,8 +1,8 @@
 {
   "id": "./index.html",
-  "name": "Acervo Musical Abejos",
-  "short_name": "Acervo Abejos",
-  "description": "Inventario personal colaborativo de CDs, vinilos y DVDs físicos con registro de escuchas.",
+  "name": "FonotecApp",
+  "short_name": "FonotecApp",
+  "description": "Musicoteca personal colaborativa de CDs, vinilos, DVDs, escuchas y conciertos.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -12,23 +12,8 @@
   "lang": "es-MX",
   "categories": ["music", "entertainment", "utilities"],
   "icons": [
-    {
-      "src": "./icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

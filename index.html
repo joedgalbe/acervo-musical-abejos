@@ -4,14 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#121214" id="meta-theme-color" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Acervo Musical Abejos</title>
+  <title>FonotecApp — Musicoteca Interactiva</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* ==================== TOKENS DE TEMA ==================== */
     :root[data-theme="light"] {
       --bg: #f7f7f5;
       --surface: #ffffff;
@@ -20,11 +25,10 @@
       --text-muted: #71717a;
       --border: #e4e4e0;
       --accent: #d97706;
-      --accent-soft: rgba(217, 119, 6, 0.12);
+      --accent-soft: rgba(217, 119, 6, 0.14);
       --accent-text: #ffffff;
       --danger: #dc2626;
-      --ok: #16a34a;
-      --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
     }
     :root[data-theme="dark"] {
       --bg: #121214;
@@ -34,30 +38,29 @@
       --text-muted: #a1a1aa;
       --border: #2e2e36;
       --accent: #f59e0b;
-      --accent-soft: rgba(245, 158, 11, 0.15);
+      --accent-soft: rgba(245, 158, 11, 0.16);
       --accent-text: #121214;
       --danger: #ef4444;
-      --ok: #22c55e;
-      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      --shadow: 0 10px 32px rgba(0, 0, 0, 0.42);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
-      padding-bottom: 84px;
-      transition: background 0.2s, color 0.2s;
+      padding-bottom: 112px;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: var(--bg);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
@@ -65,46 +68,12 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1.5px solid var(--accent);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      font-size: 16px;
-    }
-    .brand-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand-sub {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+
     .icon-btn {
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       height: 36px;
       min-width: 36px;
       padding: 0 10px;
@@ -113,109 +82,11 @@
       justify-content: center;
       gap: 6px;
       font-size: 0.82rem;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
     }
     .icon-btn:active { transform: scale(0.97); }
-    .user-chip {
-      max-width: 120px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .avatar-dot {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 0.7rem;
-      font-weight: 700;
-      display: inline-grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
 
-    /* Container */
-    main {
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 14px 16px 24px;
-    }
-
-    /* Search & Filter Bar */
-    .search-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .search-box {
-      flex: 1;
-      position: relative;
-    }
-    .search-box input {
-      width: 100%;
-      height: 42px;
-      padding: 0 34px 0 36px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.92rem;
-      outline: none;
-    }
-    .search-box input:focus { border-color: var(--accent); }
-    .search-icon {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      pointer-events: none;
-    }
-    .clear-search {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1rem;
-      cursor: pointer;
-      display: none;
-    }
-    .filter-toggle-btn {
-      height: 42px;
-      padding: 0 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .filter-toggle-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* Format quick pills */
-    .format-pills {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
-    }
-    .format-pills::-webkit-scrollbar { display: none; }
     .pill {
       padding: 6px 13px;
       border-radius: 999px;
@@ -233,319 +104,214 @@
       color: var(--accent-text);
     }
 
-    /* Expandable Filter Panel */
-    .filters-panel {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-    .filters-panel.open { display: block; }
-    .filters-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    @media (min-width: 640px) {
-      .filters-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    .field label {
-      display: block;
-      font-size: 0.73rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-    .field select, .field input, .field textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      font-size: 0.88rem;
-      font-family: inherit;
-      outline: none;
-    }
-    .field select:focus, .field input:focus, .field textarea:focus {
-      border-color: var(--accent);
-    }
-    .filters-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* Active filter tags */
-    .active-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .tag-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.76rem;
-      font-weight: 600;
-    }
-    .tag-chip button {
-      background: none;
-      border: none;
-      color: inherit;
-      font-size: 0.9rem;
-      cursor: pointer;
-      padding: 0;
-      line-height: 1;
-    }
-
-    .stats-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    /* Catalog Grid */
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    @media (min-width: 600px) {
-      .catalog-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    }
-    @media (min-width: 820px) {
-      .catalog-grid { grid-template-columns: repeat(4, 1fr); }
-    }
-    .album-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.15s, border-color 0.15s;
-    }
-    .album-card:active { transform: scale(0.98); }
-    .cover-wrap {
+    /* ==================== BOLETOS: RETÍCULA 3/4 + 1/4 ==================== */
+    .ticket-card {
       position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: var(--surface-alt);
+      display: grid;
+      grid-template-columns: 3fr 1fr;
+      min-height: 184px;
+      border-radius: 18px;
       overflow: hidden;
+      border: 1.5px solid var(--ticket-border, #d4af37);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.14s ease;
     }
-    .cover-wrap img {
+    .ticket-card:active { transform: scale(0.985); }
+    .ticket-finish-gold { --ticket-border: #d4af37; --ticket-accent: #fbbf24; }
+    .ticket-finish-silver { --ticket-border: #cbd5e1; --ticket-accent: #e2e8f0; }
+
+    .ticket-art {
+      position: relative;
+      overflow: hidden;
+      background: #141418;
+      display: flex;
+      align-items: flex-end;
+      padding: 14px;
+    }
+    .ticket-art img {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
-    .cover-placeholder {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-muted);
-      font-size: 2rem;
-      gap: 4px;
-    }
-    .badge-format {
+    .ticket-art::after {
+      content: "";
       position: absolute;
-      top: 8px;
-      left: 8px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      background: rgba(18, 18, 20, 0.78);
-      backdrop-filter: blur(4px);
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10,10,14,0.08) 20%, rgba(10,10,14,0.88) 100%);
+    }
+    .ticket-art-overlay {
+      position: relative;
+      z-index: 2;
       color: #fff;
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
+      min-width: 0;
     }
-    .badge-plays {
-      position: absolute;
-      bottom: 8px;
-      right: 8px;
-      padding: 3px 7px;
-      border-radius: 6px;
-      background: rgba(18, 18, 20, 0.78);
-      color: #fbbf24;
-      font-size: 0.68rem;
-      font-weight: 600;
-    }
-    .card-body {
-      padding: 10px 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      flex: 1;
-    }
-    .card-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      line-height: 1.25;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .card-artist {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .card-meta {
-      margin-top: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .ticket-tour {
       font-size: 0.72rem;
-      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ticket-accent, #fbbf24);
+      font-weight: 700;
     }
-    .cond-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-weight: 600;
+    .ticket-artist {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 2px;
     }
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-    .dot-Excelente { background: #22c55e; }
-    .dot-Bueno { background: #3b82f6; }
-    .dot-Regular { background: #f59e0b; }
-    .dot-Malo { background: #ef4444; }
 
-    /* Empty & Loading */
-    .empty-state {
-      text-align: center;
-      padding: 48px 20px;
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 16px;
-      color: var(--text-muted);
-    }
-    .empty-state h3 { color: var(--text); margin: 10px 0 6px; font-size: 1rem; }
-    .empty-state p { font-size: 0.85rem; margin: 0 0 16px; }
-
-    /* Listens Feed */
-    .listen-list {
+    .ticket-stub {
+      position: relative;
+      padding: 14px 12px;
+      background: var(--surface-alt);
+      border-left: 2px dashed var(--ticket-border, #d4af37);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
     }
-    .listen-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 12px 14px;
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
+    .ticket-stub::before,
+    .ticket-stub::after {
+      content: "";
+      position: absolute;
+      left: -9px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--ticket-border, #d4af37);
     }
-    .listen-thumb {
-      width: 48px;
-      height: 48px;
-      border-radius: 8px;
-      background: var(--surface-alt);
-      overflow: hidden;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-      font-size: 1.2rem;
-    }
-    .listen-thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .listen-info { flex: 1; min-width: 0; }
-    .listen-album { font-weight: 700; font-size: 0.9rem; }
-    .listen-artist { font-size: 0.8rem; color: var(--text-muted); }
-    .listen-user {
-      margin-top: 4px;
-      font-size: 0.75rem;
+    .ticket-stub::before { top: -9px; }
+    .ticket-stub::after { bottom: -9px; }
+
+    .stub-label {
+      font-size: 0.64rem;
+      text-transform: uppercase;
       color: var(--text-muted);
+      font-weight: 700;
+      letter-spacing: 0.04em;
     }
-    .listen-comment {
-      margin-top: 6px;
-      font-size: 0.82rem;
-      background: var(--surface-alt);
-      padding: 6px 10px;
-      border-radius: 8px;
+    .stub-val {
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+      margin-top: 1px;
     }
 
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
+    .ticket-back {
+      border-radius: 18px;
+      border: 1.5px solid var(--ticket-border, #d4af37);
+      background: var(--surface-alt);
+      padding: 16px;
+      position: relative;
+    }
+    .ticket-back-perforation {
+      border-top: 2px dashed var(--ticket-border, #d4af37);
+      margin: 12px 0;
+    }
+
+    /* Autocompletado */
+    .autocomplete-list {
+      position: absolute;
       left: 0;
       right: 0;
-      z-index: 35;
+      top: 100%;
+      z-index: 80;
       background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      height: 64px;
-      padding-bottom: env(safe-area-inset-bottom);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 4px;
+      max-height: 200px;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+      display: none;
     }
-    .nav-item {
+    .autocomplete-list.open { display: block; }
+    .autocomplete-item {
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+    .autocomplete-item:last-child { border-bottom: none; }
+    .autocomplete-item:hover { background: var(--surface-alt); }
+
+    /* ==================== BARRA INFERIOR + BOTÓN FLOTANTE ==================== */
+    .bottom-dock {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      width: calc(100% - 24px);
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+    }
+    .fab-elevated {
+      pointer-events: auto;
+      width: 54px;
+      height: 54px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: 3px solid var(--bg);
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.42);
+      margin-bottom: -14px;
+      z-index: 2;
+      transition: transform 0.14s ease;
+    }
+    .fab-elevated:active { transform: scale(0.94); }
+
+    .bottom-tabs-bar {
+      pointer-events: auto;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 14px 8px 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      box-shadow: var(--shadow);
+    }
+    .nav-btn {
       background: none;
       border: none;
       color: var(--text-muted);
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
       cursor: pointer;
-      padding: 6px 16px;
+      padding: 6px 4px;
+      border-radius: 14px;
     }
-    .nav-item.active { color: var(--accent); }
-    .nav-item span.nav-ico { font-size: 1.2rem; }
-    .fab-add {
-      width: 48px;
-      height: 48px;
-      border-radius: 16px;
-      background: var(--accent);
-      color: var(--accent-text);
-      border: none;
-      font-size: 1.6rem;
-      font-weight: 600;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
-      transform: translateY(-8px);
+    .nav-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 700;
     }
 
-    /* Modals / Bottom Sheets */
+    /* ==================== MODALES ==================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(0, 0, 0, 0.62);
+      background: rgba(0, 0, 0, 0.65);
       backdrop-filter: blur(2px);
       display: none;
       align-items: flex-end;
@@ -553,1416 +319,1808 @@
     }
     .modal-backdrop.open { display: flex; }
     @media (min-width: 640px) {
-      .modal-backdrop { align-items: center; padding: 20px; }
+      .modal-backdrop { align-items: center; padding: 18px; }
     }
     .modal-sheet {
       background: var(--surface);
-      width: 100%;
-      max-width: 560px;
-      max-height: 92dvh;
-      border-radius: 20px 20px 0 0;
-      overflow-y: auto;
-      padding: 18px 18px 26px;
       border: 1px solid var(--border);
+      width: 100%;
+      max-width: 580px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px 26px;
     }
     @media (min-width: 640px) {
-      .modal-sheet { border-radius: 18px; }
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    .modal-header h2 {
-      margin: 0;
-      font-size: 1.08rem;
-    }
-    .close-btn {
-      background: var(--surface-alt);
-      border: none;
-      color: var(--text);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 1rem;
-      cursor: pointer;
+      .modal-sheet { border-radius: 20px; }
     }
 
-    /* Buttons */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 10px 16px;
+    .input-base {
+      width: 100%;
+      padding: 9px 12px;
       border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
       font-size: 0.88rem;
-      font-weight: 600;
-      border: 1px solid transparent;
-      cursor: pointer;
-      font-family: inherit;
+      outline: none;
     }
-    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-text);
-    }
-    .btn-secondary {
-      background: var(--surface-alt);
-      color: var(--text);
-      border-color: var(--border);
-    }
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.12);
-      color: var(--danger);
-      border-color: rgba(239, 68, 68, 0.25);
-    }
-    .btn-block { width: 100%; }
+    .input-base:focus { border-color: var(--accent); }
 
-    /* Form layout */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 11px;
-    }
-    .col-span-2 { grid-column: span 2; }
-    .cover-editor {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-      background: var(--surface-alt);
-      padding: 12px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-    }
-    .cover-preview-box {
-      width: 88px;
-      height: 88px;
-      border-radius: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-      font-size: 1.8rem;
-    }
-    .cover-preview-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .cover-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex: 1;
-    }
-
-    /* Online Cover Search Confirmation Grid */
-    .cover-results-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin: 12px 0;
-      max-height: 52dvh;
-      overflow-y: auto;
-    }
-    @media (min-width: 480px) {
-      .cover-results-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-    .cover-option {
-      border: 2px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--surface-alt);
-      cursor: pointer;
-      transition: border-color 0.15s, transform 0.12s;
-    }
-    .cover-option.selected {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-soft);
-    }
-    .cover-option img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-      display: block;
-    }
-    .cover-option-caption {
-      padding: 6px 8px;
-      font-size: 0.72rem;
-      line-height: 1.25;
-    }
-    .cover-option-caption strong {
-      display: block;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .cover-option-caption span {
-      color: var(--text-muted);
-      display: block;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Detail view */
-    .detail-top {
-      display: flex;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    .detail-cover {
-      width: 128px;
-      height: 128px;
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-      font-size: 2.4rem;
-    }
-    .detail-cover img { width: 100%; height: 100%; object-fit: cover; }
-    .detail-main { flex: 1; min-width: 0; }
-    .detail-title { font-size: 1.18rem; font-weight: 800; margin: 4px 0; }
-    .detail-artist {
-      font-size: 0.95rem;
+    .artist-link {
       color: var(--accent);
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      display: inline-block;
-    }
-    .detail-specs {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      background: var(--surface-alt);
-      padding: 12px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-      font-size: 0.82rem;
-    }
-    .spec-label { color: var(--text-muted); font-size: 0.72rem; }
-    .spec-val { font-weight: 600; margin-top: 1px; }
-    .detail-notes {
-      background: var(--surface-alt);
-      padding: 11px 13px;
-      border-radius: 11px;
-      font-size: 0.85rem;
-      line-height: 1.45;
-      margin-bottom: 14px;
-      white-space: pre-wrap;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 78px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 90;
-      background: var(--text);
-      color: var(--bg);
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      box-shadow: var(--shadow);
-      display: none;
-      max-width: 90vw;
-      text-align: center;
-    }
-    .toast.show { display: block; }
+    .dot-Excelente { background: #22c55e; }
+    .dot-Bueno { background: #3b82f6; }
+    .dot-Regular { background: #f59e0b; }
+    .dot-Malo { background: #ef4444; }
   </style>
 </head>
 <body>
-
+  <!-- Cabecera minimalista -->
   <header>
-    <div class="brand">
-      <div class="brand-icon">🐝</div>
-      <div>
-        <div class="brand-title">Acervo Musical Abejos</div>
-        <div class="brand-sub" id="sync-status">Conectando con Google Drive…</div>
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-[var(--surface)] border border-[var(--accent)] flex items-center justify-center text-lg shrink-0" aria-hidden="true">
+        💿
+      </div>
+      <div class="min-w-0">
+        <div class="text-sm sm:text-base font-bold tracking-tight truncate">FonotecApp</div>
+        <div class="text-[11px] text-[var(--text-muted)] truncate">Test interactivo · Tracklist automático</div>
       </div>
     </div>
-    <div class="header-actions">
-      <button class="icon-btn" id="btn-refresh" title="Sincronizar catálogo">↻</button>
-      <button class="icon-btn" id="btn-theme" title="Cambiar tema claro/oscuro">☀️</button>
-      <button class="icon-btn" id="btn-user">
-        <span class="avatar-dot" id="user-avatar">?</span>
-        <span class="user-chip" id="user-label">Acceder</span>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button class="icon-btn" id="btn-reset-demo" title="Restaurar datos de ejemplo">↺</button>
+      <button class="icon-btn" id="btn-theme" title="Cambiar tema">☀️</button>
+      <button class="icon-btn" id="btn-user" title="Cambiar usuario">
+        <span id="user-avatar" class="w-5 h-5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-extrabold inline-flex items-center justify-center">J</span>
+        <span id="user-name" class="max-w-[76px] truncate">Joe</span>
       </button>
     </div>
   </header>
 
-  <main>
-    <!-- TAB: CATALOGO -->
-    <section id="view-catalogo">
-      <div class="search-row">
-        <div class="search-box">
-          <span class="search-icon">🔍</span>
-          <input type="search" id="search-input" placeholder="Buscar título, artista, edición, notas…" />
-          <button class="clear-search" id="btn-clear-search">✕</button>
-        </div>
-        <button class="filter-toggle-btn" id="btn-toggle-filters">
-          <span>Filtros</span>
-          <span id="filter-count-badge"></span>
-        </button>
+  <main class="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+    <!-- PESTAÑA 1: CATÁLOGO -->
+    <section id="view-catalogo" class="space-y-3">
+      <div class="flex gap-2">
+        <input id="search-input" type="search" oninput="renderCatalog()" placeholder="Buscar álbum, artista, edición, pista o notas…" class="input-base flex-1" />
+        <button id="btn-toggle-filters" onclick="toggleFiltersPanel()" class="icon-btn px-3 shrink-0">Filtros</button>
       </div>
 
-      <div class="format-pills" id="format-pills">
-        <button class="pill active" data-format="">Todos</button>
-        <button class="pill" data-format="CD">💿 CD</button>
-        <button class="pill" data-format="Vinilo">⚫ Vinilo</button>
-        <button class="pill" data-format="DVD">📀 DVD</button>
+      <div class="flex gap-1.5 overflow-x-auto pb-1">
+        <button class="pill active" data-fmt="" onclick="setFormatFilter('')">Todos</button>
+        <button class="pill" data-fmt="CD" onclick="setFormatFilter('CD')">💿 CD</button>
+        <button class="pill" data-fmt="Vinilo" onclick="setFormatFilter('Vinilo')">⚫ Vinilo</button>
+        <button class="pill" data-fmt="DVD" onclick="setFormatFilter('DVD')">📀 DVD</button>
       </div>
 
-      <div class="filters-panel" id="filters-panel">
-        <div class="filters-grid">
-          <div class="field">
-            <label for="f-artista">Artista</label>
-            <select id="f-artista"><option value="">Todos los artistas</option></select>
-          </div>
-          <div class="field">
-            <label for="f-genero">Género musical</label>
-            <select id="f-genero"><option value="">Todos los géneros</option></select>
-          </div>
-          <div class="field">
-            <label for="f-anio">Año</label>
-            <select id="f-anio"><option value="">Todos los años</option></select>
-          </div>
-          <div class="field">
-            <label for="f-edicion">Edición</label>
-            <select id="f-edicion"><option value="">Todas las ediciones</option></select>
-          </div>
-          <div class="field">
-            <label for="f-estado">Estado físico</label>
-            <select id="f-estado">
-              <option value="">Cualquier estado</option>
-              <option value="Excelente">Excelente</option>
-              <option value="Bueno">Bueno</option>
-              <option value="Regular">Regular</option>
-              <option value="Malo">Malo</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="f-orden">Ordenar por</label>
-            <select id="f-orden">
-              <option value="recientes">Más recientes</option>
-              <option value="artista">Artista (A-Z)</option>
-              <option value="titulo">Título (A-Z)</option>
-              <option value="anio_desc">Año (nuevo a antiguo)</option>
-              <option value="anio_asc">Año (antiguo a nuevo)</option>
-            </select>
-          </div>
+      <div id="filters-panel" class="hidden rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Artista</label>
+          <select id="f-artista" onchange="renderCatalog()" class="input-base text-xs"></select>
         </div>
-        <div class="filters-footer">
-          <span style="font-size:0.76rem;color:var(--text-muted)">Combina varios filtros a la vez</span>
-          <button class="btn btn-secondary" id="btn-reset-filters" style="padding:6px 12px;font-size:0.78rem;">Limpiar filtros</button>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Género</label>
+          <select id="f-genero" onchange="renderCatalog()" class="input-base text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Año</label>
+          <select id="f-anio" onchange="renderCatalog()" class="input-base text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Edición</label>
+          <select id="f-edicion" onchange="renderCatalog()" class="input-base text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Estado físico</label>
+          <select id="f-estado" onchange="renderCatalog()" class="input-base text-xs">
+            <option value="">Todos</option>
+            <option value="Excelente">Excelente</option>
+            <option value="Bueno">Bueno</option>
+            <option value="Regular">Regular</option>
+            <option value="Malo">Malo</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Orden</label>
+          <select id="f-orden" onchange="renderCatalog()" class="input-base text-xs">
+            <option value="recientes">Recientes</option>
+            <option value="artista">Artista (A-Z)</option>
+            <option value="titulo">Título (A-Z)</option>
+            <option value="anio_desc">Año (nuevo-viejo)</option>
+          </select>
+        </div>
+        <div class="col-span-2 sm:col-span-3 flex justify-end">
+          <button onclick="clearCatalogFilters()" class="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-semibold hover:bg-[var(--surface-alt)]">Limpiar filtros</button>
         </div>
       </div>
 
-      <div class="active-tags" id="active-tags"></div>
-
-      <div class="stats-bar">
-        <span id="results-counter">0 ítems en catálogo</span>
-        <span id="total-listens-counter">0 escuchas</span>
+      <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+        <span id="catalog-count">0 ítems</span>
+        <span id="listens-count">0 escuchas</span>
       </div>
 
-      <div id="catalog-container" class="catalog-grid"></div>
+      <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
     </section>
 
-    <!-- TAB: ESCUCHAS -->
-    <section id="view-escuchas" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <h2 style="margin:0;font-size:1.1rem;">Bitácora de Escuchas</h2>
-        <select id="f-listen-user" style="padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.8rem;">
+    <!-- PESTAÑA 2: ESCUCHAS -->
+    <section id="view-escuchas" class="hidden space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-base font-bold m-0">Bitácora de Escuchas</h2>
+        <select id="f-listen-user" onchange="renderListens()" class="input-base w-auto text-xs">
           <option value="">Todos los usuarios</option>
         </select>
       </div>
-      <div id="listens-container" class="listen-list"></div>
+      <div id="listens-container" class="space-y-2.5"></div>
+    </section>
+
+    <!-- PESTAÑA 3: CONCIERTOS -->
+    <section id="view-conciertos" class="hidden space-y-3">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h2 class="text-base font-bold m-0">Conciertos</h2>
+        <div class="flex gap-1.5">
+          <button class="pill active" data-finish="" onclick="setFinishFilter('')">Todos</button>
+          <button class="pill" data-finish="gold" onclick="setFinishFilter('gold')">Dorado</button>
+          <button class="pill" data-finish="silver" onclick="setFinishFilter('silver')">Plateado</button>
+        </div>
+      </div>
+      <div id="concerts-container" class="space-y-3.5"></div>
     </section>
   </main>
 
-  <!-- Barra inferior -->
-  <nav class="bottom-nav">
-    <button class="nav-item active" id="nav-catalogo">
-      <span class="nav-ico">💿</span>
-      <span>Catálogo</span>
-    </button>
-    <button class="fab-add" id="btn-open-add" title="Agregar ítem">+</button>
-    <button class="nav-item" id="nav-escuchas">
-      <span class="nav-ico">🎧</span>
-      <span>Escuchas</span>
-    </button>
+  <!-- Barra inferior: botón "+" elevado POR ENCIMA + 3 pestañas agrupadas -->
+  <nav class="bottom-dock" aria-label="Navegación principal">
+    <button type="button" class="fab-elevated" id="btn-add" onclick="openCategorySelector()" title="Registrar nuevo ítem">+</button>
+    <div class="bottom-tabs-bar">
+      <button type="button" class="nav-btn active" id="nav-catalogo" onclick="switchTab('catalogo')">
+        <span class="text-lg">💿</span>
+        <span>Catálogo</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-escuchas" onclick="switchTab('escuchas')">
+        <span class="text-lg">🎧</span>
+        <span>Escuchas</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-conciertos" onclick="switchTab('conciertos')">
+        <span class="text-lg">🎟️</span>
+        <span>Conciertos</span>
+      </button>
+    </div>
   </nav>
 
-  <!-- MODAL: AGREGAR / EDITAR ÁLBUM -->
-  <div class="modal-backdrop" id="modal-form">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h2 id="form-modal-title">Nuevo ítem en el acervo</h2>
-        <button class="close-btn" data-close="modal-form">✕</button>
+  <!-- MODAL SELECTOR DE CATEGORÍA PARA "+" -->
+  <div id="modal-category-picker" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-category-picker')">
+    <div class="modal-sheet space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold m-0">¿Qué deseas registrar?</h3>
+        <button onclick="closeModal('modal-category-picker')" class="icon-btn">✕</button>
       </div>
-      <form id="album-form">
-        <input type="hidden" id="inp-id" />
-        <div class="form-grid">
-          <div class="field">
-            <label for="inp-formato">Formato *</label>
-            <select id="inp-formato" required>
-              <option value="CD">CD</option>
-              <option value="Vinilo">Vinilo</option>
-              <option value="DVD">DVD</option>
-            </select>
+      <div class="grid grid-cols-1 gap-2.5">
+        <button type="button" onclick="chooseCategory('catalogo')" class="w-full p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center gap-3 text-left hover:border-[var(--accent)]">
+          <span class="text-2xl">💿</span>
+          <div>
+            <div class="text-sm font-bold">Catálogo (CD / Vinilo / DVD)</div>
+            <div class="text-xs text-[var(--text-muted)]">Añade un disco físico con portada, tracklist automático y notas.</div>
           </div>
-          <div class="field">
-            <label for="inp-estado">Estado físico *</label>
-            <select id="inp-estado" required>
-              <option value="Excelente">Excelente</option>
-              <option value="Bueno" selected>Bueno</option>
-              <option value="Regular">Regular</option>
-              <option value="Malo">Malo</option>
-            </select>
+        </button>
+        <button type="button" onclick="chooseCategory('escucha')" class="w-full p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center gap-3 text-left hover:border-[var(--accent)]">
+          <span class="text-2xl">🎧</span>
+          <div>
+            <div class="text-sm font-bold">Escucha</div>
+            <div class="text-xs text-[var(--text-muted)]">Registra que escuchaste un álbum de tu fonoteca.</div>
           </div>
+        </button>
+        <button type="button" onclick="chooseCategory('concierto')" class="w-full p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center gap-3 text-left hover:border-[var(--accent)]">
+          <span class="text-2xl">🎟️</span>
+          <div>
+            <div class="text-sm font-bold">Concierto</div>
+            <div class="text-xs text-[var(--text-muted)]">Crea un boleto con venue autocompletable y setlist.</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
 
-          <div class="field col-span-2">
-            <label for="inp-titulo">Título del álbum *</label>
-            <input type="text" id="inp-titulo" required placeholder="Ej. Bocanada" />
-          </div>
+  <!-- MODAL DETALLE DE ÁLBUM + TRACKLIST + ESCUCHAS -->
+  <div id="modal-album-detail" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-album-detail')">
+    <div id="album-detail-body" class="modal-sheet space-y-3.5"></div>
+  </div>
 
-          <div class="field col-span-2">
-            <label for="inp-artista">Artista / Banda *</label>
-            <input type="text" id="inp-artista" required placeholder="Ej. Gustavo Cerati" list="datalist-artistas" />
-            <datalist id="datalist-artistas"></datalist>
-          </div>
+  <!-- MODAL NUEVO / EDITAR ÁLBUM + TRACKLIST AUTOMÁTICO -->
+  <div id="modal-album-form" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-album-form')">
+    <div class="modal-sheet space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="album-form-title" class="text-base font-bold m-0">Registrar disco físico</h3>
+        <button onclick="closeModal('modal-album-form')" class="icon-btn">✕</button>
+      </div>
+      <form id="album-form" onsubmit="saveAlbum(event)" class="grid grid-cols-2 gap-2.5">
+        <input id="a-id" type="hidden" />
+        <input id="a-collection-id" type="hidden" />
+        <input id="a-mbid" type="hidden" />
+        <input id="a-portada" type="hidden" />
 
-          <!-- Buscador y carga de portada -->
-          <div class="col-span-2">
-            <label style="display:block;font-size:0.73rem;font-weight:600;color:var(--text-muted);margin-bottom:5px;">Portada del álbum</label>
-            <div class="cover-editor">
-              <div class="cover-preview-box" id="form-cover-preview">💿</div>
-              <div class="cover-actions">
-                <button type="button" class="btn btn-primary" id="btn-search-cover" style="padding:8px 12px;font-size:0.8rem;">
-                  🔎 Buscar portada en internet
-                </button>
-                <label class="btn btn-secondary" style="padding:8px 12px;font-size:0.8rem;margin:0;">
-                  📷 Subir foto / cámara
-                  <input type="file" id="inp-file" accept="image/*" style="display:none;" />
-                </label>
-                <button type="button" id="btn-clear-cover" style="display:none;background:none;border:none;color:var(--text-muted);font-size:0.74rem;text-align:left;cursor:pointer;padding:2px 0;">
-                  Quitar portada seleccionada
-                </button>
-              </div>
-            </div>
-            <input type="hidden" id="inp-portada-url" />
-          </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Formato</label>
+          <select id="a-formato" class="input-base text-xs">
+            <option value="CD">CD</option>
+            <option value="Vinilo">Vinilo</option>
+            <option value="DVD">DVD</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Estado físico</label>
+          <select id="a-estado" class="input-base text-xs">
+            <option value="Excelente">Excelente</option>
+            <option value="Bueno" selected>Bueno</option>
+            <option value="Regular">Regular</option>
+            <option value="Malo">Malo</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Título del álbum *</label>
+          <input id="a-titulo" required type="text" placeholder="Ej. OK Computer" class="input-base" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Artista *</label>
+          <input id="a-artista" required type="text" placeholder="Ej. Radiohead" class="input-base" />
+        </div>
 
-          <div class="field">
-            <label for="inp-anio">Año</label>
-            <input type="number" id="inp-anio" min="1900" max="2099" placeholder="Ej. 1999" />
-          </div>
-          <div class="field">
-            <label for="inp-genero">Género musical</label>
-            <input type="text" id="inp-genero" placeholder="Ej. Rock Alternativo" list="datalist-generos" />
-            <datalist id="datalist-generos"></datalist>
-          </div>
-
-          <div class="field col-span-2">
-            <label for="inp-edicion">Edición</label>
-            <input type="text" id="inp-edicion" placeholder="Ej. Primera edición Argentina / Remaster 2016" />
-          </div>
-
-          <div class="field col-span-2">
-            <label for="inp-notas">Notas</label>
-            <textarea id="inp-notas" rows="3" placeholder="Detalles del libreto, dedicatorias, dónde se consiguió…"></textarea>
+        <!-- Portada + Buscador con confirmación -->
+        <div class="col-span-2 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)] p-3 flex items-center gap-3">
+          <div id="album-img-preview" class="w-16 h-16 rounded-xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden flex items-center justify-center text-2xl shrink-0">💿</div>
+          <div class="flex-1 space-y-1.5">
+            <button type="button" onclick="searchAlbumCovers('album')" class="w-full py-2 px-3 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">
+              🔎 Buscar portada en internet
+            </button>
+            <label class="w-full py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+              📷 Cargar foto / cámara
+              <input id="a-file" type="file" accept="image/*" onchange="handleAlbumFile(event)" class="hidden" />
+            </label>
           </div>
         </div>
 
-        <div style="margin-top:16px;display:flex;gap:10px;">
-          <button type="button" class="btn btn-secondary" data-close="modal-form" style="flex:1;">Cancelar</button>
-          <button type="submit" class="btn btn-primary" id="btn-save-album" style="flex:2;">Guardar en Drive</button>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Año</label>
+          <input id="a-anio" type="number" placeholder="1997" class="input-base" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Género</label>
+          <input id="a-genero" type="text" placeholder="Rock Alternativo" class="input-base" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Edición</label>
+          <input id="a-edicion" type="text" placeholder="Primera edición / Remaster" class="input-base" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Notas</label>
+          <textarea id="a-notes" rows="2" placeholder="Detalles físicos, dedicatorias…" class="input-base"></textarea>
+        </div>
+
+        <!-- Editor de Tracklist Automático -->
+        <div class="col-span-2 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)] p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <label class="text-xs font-bold block">Tracklist del álbum</label>
+              <span id="tracklist-status" class="text-[11px] text-[var(--text-muted)]">Se carga automáticamente al confirmar portada</span>
+            </div>
+            <button type="button" id="btn-auto-tracklist" onclick="fetchTracklistAuto(true)" class="px-3 py-1.5 rounded-xl border border-[var(--accent)] text-[var(--accent)] text-[11px] font-bold hover:bg-[var(--accent-soft)]">
+              ⚡ Cargar tracklist automático
+            </button>
+          </div>
+
+          <div class="grid grid-cols-12 gap-1.5">
+            <input id="a-track-title" type="text" placeholder="Título de la pista…" class="input-base text-xs col-span-8" />
+            <input id="a-track-dur" type="text" placeholder="3:45" class="input-base text-xs col-span-2 text-center" />
+            <button type="button" onclick="addTrackToDraft()" class="col-span-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold">+</button>
+          </div>
+
+          <div id="a-tracklist-draft" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+        </div>
+
+        <div class="col-span-2 flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-album-form')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">Guardar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: CONFIRMACIÓN DE PORTADA ENCONTRADA EN INTERNET -->
-  <div class="modal-backdrop" id="modal-cover-confirm" style="z-index:75;">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h2>Confirmar portada</h2>
-        <button class="close-btn" data-close="modal-cover-confirm">✕</button>
+  <!-- MODAL RÁPIDO: REGISTRAR ESCUCHA -->
+  <div id="modal-quick-listen" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-quick-listen')">
+    <div class="modal-sheet space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold m-0">Registrar escucha</h3>
+        <button onclick="closeModal('modal-quick-listen')" class="icon-btn">✕</button>
       </div>
-      <p id="cover-search-status" style="margin:0 0 8px;font-size:0.84rem;color:var(--text-muted);">
-        Selecciona la portada correcta y confirma para colocarla en tu registro:
-      </p>
-      <div id="cover-results-grid" class="cover-results-grid"></div>
-      <div style="display:flex;gap:10px;margin-top:12px;">
-        <button type="button" class="btn btn-secondary" data-close="modal-cover-confirm" style="flex:1;">Cancelar</button>
-        <button type="button" class="btn btn-primary" id="btn-confirm-cover" disabled style="flex:2;">Usar portada seleccionada</button>
+      <form onsubmit="saveQuickListen(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Álbum *</label>
+          <select id="ql-album" required class="input-base text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Comentario (opcional)</label>
+          <input id="ql-comment" type="text" placeholder="Ej. Escucha en vinilo, canción favorita…" class="input-base" />
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('modal-quick-listen')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">Guardar escucha</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL REVERSO DEL BOLETO -->
+  <div id="modal-concert-back" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-concert-back')">
+    <div id="concert-back-body" class="modal-sheet space-y-3"></div>
+  </div>
+
+  <!-- MODAL CREAR / EDITAR CONCIERTO + SETLIST CON AUTOCOMPLETADO -->
+  <div id="modal-concert-form" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-concert-form')">
+    <div class="modal-sheet space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="concert-form-title" class="text-base font-bold m-0">Registrar concierto</h3>
+        <button onclick="closeModal('modal-concert-form')" class="icon-btn">✕</button>
+      </div>
+      <form id="concert-form" onsubmit="saveConcert(event)" class="grid grid-cols-2 gap-2.5">
+        <input id="c-id" type="hidden" />
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Artista / Banda *</label>
+          <input id="c-artista" required type="text" placeholder="Ej. José Madero" class="input-base" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Nombre de la gira *</label>
+          <input id="c-gira" required type="text" placeholder="Ej. Sarajevo Tour" class="input-base" />
+        </div>
+        <div class="col-span-2 relative">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Venue / Lugar (autocompletar)</label>
+          <input id="c-venue" type="text" autocomplete="off" oninput="handleVenueAutocomplete(this.value)" placeholder="Ej. Auditorio Nacional, Teatro Diana…" class="input-base" />
+          <div id="venue-suggestions" class="autocomplete-list"></div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Fecha</label>
+          <input id="c-fecha" type="date" class="input-base" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Hora</label>
+          <input id="c-hora" type="time" value="21:00" class="input-base" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Acabado del boleto</label>
+          <select id="c-acabado" class="input-base text-xs">
+            <option value="gold">Dorado</option>
+            <option value="silver">Plateado</option>
+          </select>
+        </div>
+
+        <div class="col-span-2 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)] p-3 flex items-center gap-3">
+          <div id="concert-img-preview" class="w-16 h-16 rounded-xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden flex items-center justify-center text-2xl shrink-0">🎟️</div>
+          <div class="flex-1 space-y-1.5">
+            <button type="button" onclick="searchAlbumCovers('concert')" class="w-full py-2 px-3 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">
+              🔎 Buscar imagen en internet
+            </button>
+            <label class="w-full py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+              📷 Cargar imagen
+              <input id="c-file" type="file" accept="image/*" onchange="handleConcertFile(event)" class="hidden" />
+            </label>
+          </div>
+          <input id="c-img-url" type="hidden" />
+        </div>
+
+        <!-- Setlist con autocompletado iTunes entity=song -->
+        <div class="col-span-2 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)] p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold">Setlist del concierto</label>
+            <span class="text-[11px] text-[var(--text-muted)]">Autocompletar iTunes</span>
+          </div>
+          <div class="relative flex gap-2">
+            <input id="c-song-input" type="text" autocomplete="off" oninput="handleSongAutocomplete(this.value)" placeholder="Escribe o busca una canción…" class="input-base text-xs flex-1" />
+            <button type="button" onclick="addSongToDraftSetlist()" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold shrink-0">+ Añadir</button>
+            <div id="song-suggestions" class="autocomplete-list"></div>
+          </div>
+          <div id="c-setlist-draft" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+        </div>
+
+        <div class="col-span-2 flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-concert-form')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">Guardar boleto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMACIÓN DE PORTADA / IMAGEN -->
+  <div id="modal-cover-confirm" class="modal-backdrop" style="z-index:75;" onclick="if(event.target===this) closeModal('modal-cover-confirm')">
+    <div class="modal-sheet space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold m-0">Confirmar portada / imagen</h3>
+        <button onclick="closeModal('modal-cover-confirm')" class="icon-btn">✕</button>
+      </div>
+      <p id="cover-search-status" class="text-xs text-[var(--text-muted)] m-0">Selecciona una edición:</p>
+      <div id="cover-results-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto"></div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('modal-cover-confirm')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button>
+        <button type="button" id="btn-confirm-cover" disabled onclick="confirmCoverSelection()" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold disabled:opacity-45">Aplicar selección</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: DETALLE DEL ÁLBUM + ESCUCHAS -->
-  <div class="modal-backdrop" id="modal-detail">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h2 id="detail-header-format">Ficha del álbum</h2>
-        <button class="close-btn" data-close="modal-detail">✕</button>
+  <!-- HUB / PERFIL UNIFICADO POR ARTISTA ("TODO EN UNO") -->
+  <div id="modal-artist-hub" class="modal-backdrop" style="z-index:72;" onclick="if(event.target===this) closeModal('modal-artist-hub')">
+    <div id="artist-hub-body" class="modal-sheet space-y-4"></div>
+  </div>
+
+  <!-- MODAL CAMBIO DE USUARIO -->
+  <div id="modal-user" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-user')">
+    <div class="modal-sheet space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold m-0">Usuario activo</h3>
+        <button onclick="closeModal('modal-user')" class="icon-btn">✕</button>
       </div>
-      <div id="detail-content"></div>
+      <div id="user-list" class="space-y-2"></div>
     </div>
   </div>
 
-  <!-- MODAL: USUARIO GOOGLE -->
-  <div class="modal-backdrop" id="modal-login">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h2>Cuenta de Usuario</h2>
-        <button class="close-btn" data-close="modal-login">✕</button>
-      </div>
-      <div id="login-body"></div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[90] px-4 py-2 rounded-full bg-[var(--text)] text-[var(--bg)] text-xs font-semibold shadow-xl hidden max-w-[90vw] text-center"></div>
 
   <script>
-    /* ================= CONFIGURACIÓN OFICIAL ================= */
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzAuPvowo7-mJkifCoyQx2YS9R0PoBh2rzrlgzRURqcwGwRBPzuUl9VcWBsOm1hZFykdw/exec';
-    const GOOGLE_CLIENT_ID = '154601747050-ngmeuit6fdsl4sd8ubhvnm918bs9c2ui.apps.googleusercontent.com';
+    const STORAGE_KEY = 'fonotecapp_v3_state';
+    const FALLBACK_VENUES = [
+      'Auditorio Nacional, Ciudad de México, México',
+      'Auditorio Telmex, Zapopan, Jalisco, México',
+      'Teatro Diana, Guadalajara, Jalisco, México',
+      'Estadio GNP Seguros, Ciudad de México, México',
+      'Movistar Arena, Buenos Aires, Argentina'
+    ];
+    const FALLBACK_SONGS = [
+      'Mercedes', 'El Discípulo', 'Lunes', 'Fin de Semana', 'Noche de Brujas',
+      'Rey Ahogado', 'Luna de Octubre', 'Cerraron los Bares', 'Karma Police', 'No Surprises'
+    ];
 
-    /* ================= ESTADO DE LA APP ================= */
-    const state = {
-      catalogo: [],
-      escuchas: [],
-      currentUser: null, // { email, nombre, picture, idToken }
-      filters: {
-        q: '',
-        formato: '',
-        artista: '',
-        genero: '',
-        anio: '',
-        edicion: '',
-        estado: '',
-        orden: 'recientes',
-        listenUser: ''
-      },
-      pendingBase64: null,
-      pendingMime: null,
-      selectedOnlineCover: null,
-      activeAlbumId: null
-    };
+    function makeArt(label, sub, c1, c2) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="600" height="400" fill="url(#g)"/><circle cx="300" cy="180" r="105" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="2"/><text x="300" y="192" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="44" font-weight="800">${label}</text><text x="300" y="236" text-anchor="middle" fill="#fff" fill-opacity="0.76" font-family="Inter,sans-serif" font-size="20" font-weight="600">${sub}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
 
-    /* ================= UTILIDADES ================= */
+    function createSeedData() {
+      return {
+        theme: 'dark',
+        activeTab: 'catalogo',
+        activeUserIdx: 0,
+        users: [
+          { name: 'Joe Galbe', email: 'joe@fonotecapp.local' },
+          { name: 'Sofía Abejos', email: 'sofia@fonotecapp.local' }
+        ],
+        filters: { formato: '', artista: '', genero: '', anio: '', edicion: '', estado: '', orden: 'recientes', listenUser: '', finish: '' },
+        albums: [
+          {
+            id: 'ALB-1',
+            formato: 'CD',
+            titulo: 'Carmesí',
+            artista: 'José Madero',
+            anio: '2016',
+            edicion: 'Primera edición',
+            genero: 'Rock Alternativo',
+            estado: 'Excelente',
+            notas: 'Debut solista.',
+            collectionId: '',
+            mbid: '',
+            portada: makeArt('CARMESÍ', 'JOSÉ MADERO', '#7f1d1d', '#09090b'),
+            tracklist: [
+              { trackNumber: 1, title: 'Noche de Brujas', duration: '3:52' },
+              { trackNumber: 2, title: 'Lunes', duration: '3:28' },
+              { trackNumber: 3, title: 'Plural Siendo Singular', duration: '3:44' },
+              { trackNumber: 4, title: 'Sinmigo', duration: '4:05' },
+              { trackNumber: 5, title: 'El Original', duration: '3:19' }
+            ]
+          },
+          {
+            id: 'ALB-2',
+            formato: 'Vinilo',
+            titulo: 'Bocanada',
+            artista: 'Gustavo Cerati',
+            anio: '1999',
+            edicion: 'Doble LP',
+            genero: 'Art Pop',
+            estado: 'Excelente',
+            notas: 'Gatefold impecable.',
+            collectionId: '',
+            mbid: '',
+            portada: makeArt('BOCANADA', 'CERATI', '#1e3a8a', '#09090b'),
+            tracklist: [
+              { trackNumber: 1, title: 'Tabú', duration: '4:46' },
+              { trackNumber: 2, title: 'Engaña', duration: '4:11' },
+              { trackNumber: 3, title: 'Bocanada', duration: '4:07' },
+              { trackNumber: 4, title: 'Puente', duration: '4:33' },
+              { trackNumber: 5, title: 'Río Babel', duration: '4:44' }
+            ]
+          },
+          {
+            id: 'ALB-3',
+            formato: 'Vinilo',
+            titulo: 'OK Computer',
+            artista: 'Radiohead',
+            anio: '1997',
+            edicion: 'OKNOTOK Remaster',
+            genero: 'Rock Alternativo',
+            estado: 'Bueno',
+            notas: 'Incluye libreto.',
+            collectionId: '',
+            mbid: '',
+            portada: makeArt('OK COMP', 'RADIOHEAD', '#0f172a', '#334155'),
+            tracklist: [
+              { trackNumber: 1, title: 'Airbag', duration: '4:44' },
+              { trackNumber: 2, title: 'Paranoid Android', duration: '6:23' },
+              { trackNumber: 3, title: 'Subterranean Homesick Alien', duration: '4:27' },
+              { trackNumber: 4, title: 'Exit Music (For a Film)', duration: '4:24' },
+              { trackNumber: 5, title: 'Karma Police', duration: '4:21' }
+            ]
+          },
+          {
+            id: 'ALB-4',
+            formato: 'Vinilo',
+            titulo: 'Sarajevo',
+            artista: 'José Madero',
+            anio: '2024',
+            edicion: 'Edición Especial',
+            genero: 'Rock Alternativo',
+            estado: 'Excelente',
+            notas: 'Sonido crudo.',
+            collectionId: '',
+            mbid: '',
+            portada: makeArt('SARAJEVO', 'JOSÉ MADERO', '#14532d', '#09090b'),
+            tracklist: [
+              { trackNumber: 1, title: 'Preludio', duration: '2:15' },
+              { trackNumber: 2, title: 'Mercedes', duration: '3:58' },
+              { trackNumber: 3, title: 'Rey Ahogado', duration: '4:12' },
+              { trackNumber: 4, title: 'Cerraron los Bares', duration: '3:36' }
+            ]
+          }
+        ],
+        listens: [
+          { id: 'LIS-1', albumId: 'ALB-1', titulo: 'Carmesí', artista: 'José Madero', usuario: 'Joe Galbe', fecha: 'Hoy · 14:20', comentario: 'Escucha completa en casa.' },
+          { id: 'LIS-2', albumId: 'ALB-2', titulo: 'Bocanada', artista: 'Gustavo Cerati', usuario: 'Sofía Abejos', fecha: 'Ayer · 21:05', comentario: 'Puente y Río Babel.' },
+          { id: 'LIS-3', albumId: 'ALB-3', titulo: 'OK Computer', artista: 'Radiohead', usuario: 'Joe Galbe', fecha: 'Hace 3 días', comentario: 'Lado A completo.' }
+        ],
+        concerts: [
+          {
+            id: 'CON-1',
+            artista: 'José Madero',
+            gira: 'Sarajevo Tour',
+            venue: 'Auditorio Telmex, Zapopan, Jalisco, México',
+            fecha: '2026-11-14',
+            hora: '21:00',
+            acabado: 'gold',
+            imagen: makeArt('SARAJEVO', 'JOSÉ MADERO', '#92400e', '#18181b'),
+            setlist: ['Preludio', 'Mercedes', 'Noche de Brujas', 'Rey Ahogado', 'Cerraron los Bares']
+          },
+          {
+            id: 'CON-2',
+            artista: 'Gustavo Cerati',
+            gira: 'Siempre es Hoy Tour',
+            venue: 'Auditorio Nacional, Ciudad de México, México',
+            fecha: '2026-05-22',
+            hora: '20:30',
+            acabado: 'silver',
+            imagen: makeArt('CERATI', 'EN VIVO', '#334155', '#09090b'),
+            setlist: ['Puente', 'Tabú', 'Crimen', 'Adiós']
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let venueTimer = null;
+    let songTimer = null;
+    let coverSearchMode = 'album'; // 'album' | 'concert'
+    let selectedCandidate = null;
+    let albumPendingImg = '';
+    let draftTracklist = [];
+    let concertPendingImg = '';
+    let draftSetlist = [];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const seed = createSeedData();
+          return Object.assign(seed, parsed, {
+            albums: Array.isArray(parsed.albums) ? parsed.albums.map((a) => ({
+              ...a,
+              tracklist: Array.isArray(a.tracklist) ? a.tracklist : []
+            })) : seed.albums
+          });
+        }
+      } catch (e) {}
+      return createSeedData();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
     const $ = (id) => document.getElementById(id);
 
-    function showToast(msg, ms = 3000) {
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatMs(ms) {
+      const n = Number(ms);
+      if (!n || isNaN(n)) return '';
+      const totalSec = Math.round(n / 1000);
+      const min = Math.floor(totalSec / 60);
+      const sec = totalSec % 60;
+      return `${min}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
       const t = $('toast');
       t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => t.classList.remove('show'), ms);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function formatDate(iso) {
-      if (!iso) return '';
-      const d = new Date(iso);
-      if (isNaN(d.getTime())) return String(iso);
-      return d.toLocaleDateString('es-MX', {
-        day: '2-digit', month: 'short', year: 'numeric',
-        hour: '2-digit', minute: '2-digit'
-      });
+      t.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
     function openModal(id) { $(id).classList.add('open'); }
     function closeModal(id) { $(id).classList.remove('open'); }
 
-    document.querySelectorAll('[data-close]').forEach((btn) => {
-      btn.addEventListener('click', () => closeModal(btn.dataset.close));
-    });
-    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
-      bd.addEventListener('click', (e) => {
-        if (e.target === bd) bd.classList.remove('open');
-      });
-    });
-
-    /* ================= TEMA CLARO / OSCURO ================= */
     function applyTheme(theme) {
+      state.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('abejos_theme', theme);
       $('btn-theme').textContent = theme === 'dark' ? '☀️' : '🌙';
       $('meta-theme-color').setAttribute('content', theme === 'dark' ? '#121214' : '#f7f7f5');
+      saveState();
     }
 
-    $('btn-theme').addEventListener('click', () => {
-      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
-    });
+    function updateUserChip() {
+      const u = state.users[state.activeUserIdx] || state.users[0];
+      $('user-avatar').textContent = u.name[0].toUpperCase();
+      $('user-name').textContent = u.name.split(' ')[0];
+    }
 
-    applyTheme(localStorage.getItem('abejos_theme') || 'dark');
+    function switchTab(tab) {
+      state.activeTab = tab;
+      $('view-catalogo').classList.toggle('hidden', tab !== 'catalogo');
+      $('view-escuchas').classList.toggle('hidden', tab !== 'escuchas');
+      $('view-conciertos').classList.toggle('hidden', tab !== 'conciertos');
+      ['catalogo', 'escuchas', 'conciertos'].forEach((t) => $('nav-' + t).classList.toggle('active', t === tab));
+      saveState();
+    }
 
-    /* ================= AUTENTICACIÓN GOOGLE ================= */
-    function decodeJwtPayload(token) {
-      try {
-        const base64Url = token.split('.')[1];
-        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-        const jsonPayload = decodeURIComponent(
-          atob(base64).split('').map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')
-        );
-        return JSON.parse(jsonPayload);
-      } catch (e) {
-        return null;
+    function openCategorySelector() { openModal('modal-category-picker'); }
+
+    function chooseCategory(cat) {
+      closeModal('modal-category-picker');
+      if (cat === 'catalogo') {
+        openAlbumForm(null);
+      } else if (cat === 'escucha') {
+        $('ql-album').innerHTML = state.albums.map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.titulo)} — ${escapeHtml(a.artista)} (${escapeHtml(a.formato)})</option>`).join('');
+        $('ql-comment').value = '';
+        openModal('modal-quick-listen');
+      } else if (cat === 'concierto') {
+        openConcertForm(null);
       }
     }
 
-    function loadSavedUser() {
-      try {
-        const raw = localStorage.getItem('abejos_user');
-        if (raw) state.currentUser = JSON.parse(raw);
-      } catch (e) {}
-      updateUserHeader();
+    function toggleFiltersPanel() { $('filters-panel').classList.toggle('hidden'); }
+    function setFormatFilter(fmt) {
+      state.filters.formato = fmt;
+      document.querySelectorAll('[data-fmt]').forEach((b) => b.classList.toggle('active', b.dataset.fmt === fmt));
+      renderCatalog();
+    }
+    function clearCatalogFilters() {
+      state.filters.formato = '';
+      state.filters.orden = 'recientes';
+      $('f-orden').value = 'recientes';
+      ['artista', 'genero', 'anio', 'edicion', 'estado'].forEach((k) => { state.filters[k] = ''; $('f-' + k).value = ''; });
+      $('search-input').value = '';
+      document.querySelectorAll('[data-fmt]').forEach((b) => b.classList.toggle('active', b.dataset.fmt === ''));
+      renderCatalog();
     }
 
-    function updateUserHeader() {
-      const u = state.currentUser;
-      if (u && u.email) {
-        $('user-avatar').textContent = (u.nombre || u.email)[0].toUpperCase();
-        $('user-label').textContent = u.nombre.split(' ')[0];
-      } else {
-        $('user-avatar').textContent = '?';
-        $('user-label').textContent = 'Acceder';
-      }
-    }
-
-    function handleGoogleCredential(response) {
-      const payload = decodeJwtPayload(response.credential);
-      if (!payload || !payload.email) {
-        showToast('No se pudo leer la cuenta de Google.');
-        return;
-      }
-      state.currentUser = {
-        email: payload.email,
-        nombre: payload.name || payload.given_name || payload.email.split('@')[0],
-        picture: payload.picture || '',
-        idToken: response.credential
+    function populateFilters() {
+      const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+      const fill = (id, vals, label) => {
+        const el = $(id);
+        const cur = el.value;
+        el.innerHTML = `<option value="">${label}</option>` + vals.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        el.value = vals.includes(cur) ? cur : '';
       };
-      localStorage.setItem('abejos_user', JSON.stringify(state.currentUser));
-      updateUserHeader();
-      closeModal('modal-login');
-      showToast('Sesión iniciada como ' + state.currentUser.nombre);
-    }
-
-    function renderLoginModal() {
-      const box = $('login-body');
-      const u = state.currentUser;
-      if (u && u.email) {
-        box.innerHTML = `
-          <div style="background:var(--surface-alt);padding:14px;border-radius:12px;margin-bottom:14px;">
-            <div style="font-weight:700;font-size:1rem;">${escapeHtml(u.nombre)}</div>
-            <div style="font-size:0.84rem;color:var(--text-muted);">${escapeHtml(u.email)}</div>
-          </div>
-          <p style="font-size:0.82rem;color:var(--text-muted);margin:0 0 14px;">
-            Tus registros de discos y escuchas quedarán guardados a tu nombre en Acervo Musical Abejos.
-          </p>
-          <button class="btn btn-danger btn-block" id="btn-logout">Cerrar sesión</button>
-        `;
-        $('btn-logout').onclick = () => {
-          state.currentUser = null;
-          localStorage.removeItem('abejos_user');
-          updateUserHeader();
-          closeModal('modal-login');
-          showToast('Sesión cerrada');
-        };
-      } else {
-        box.innerHTML = `
-          <p style="font-size:0.88rem;color:var(--text-muted);margin:0 0 16px;line-height:1.45;">
-            Inicia sesión con tu cuenta de Google para registrar nuevos discos o anotar escuchas a tu nombre.
-          </p>
-          <div id="google-btn-container" style="display:flex;justify-content:center;min-height:44px;margin-bottom:10px;"></div>
-          <div id="google-fallback-note" style="font-size:0.75rem;color:var(--text-muted);text-align:center;"></div>
-        `;
-        if (window.google && google.accounts && google.accounts.id) {
-          google.accounts.id.initialize({
-            client_id: GOOGLE_CLIENT_ID,
-            callback: handleGoogleCredential,
-            auto_select: false
-          });
-          google.accounts.id.renderButton($('google-btn-container'), {
-            theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'filled_black' : 'outline',
-            size: 'large',
-            shape: 'pill',
-            text: 'signin_with',
-            locale: 'es'
-          });
-        } else {
-          $('google-fallback-note').textContent = 'Cargando botón oficial de Google… verifica tu conexión a internet.';
-        }
-      }
-      openModal('modal-login');
-    }
-
-    $('btn-user').addEventListener('click', renderLoginModal);
-
-    function ensureLoggedIn() {
-      if (state.currentUser && state.currentUser.email) return true;
-      showToast('Inicia sesión con Google primero');
-      renderLoginModal();
-      return false;
-    }
-
-    /* ================= CONEXIÓN CON GOOGLE SHEETS / DRIVE ================= */
-    async function syncFromDrive(silent = false) {
-      if (!silent) $('sync-status').textContent = 'Sincronizando…';
-      try {
-        const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now());
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Error al leer la hoja');
-
-        state.catalogo = Array.isArray(data.catalogo) ? data.catalogo : [];
-        state.escuchas = Array.isArray(data.escuchas) ? data.escuchas : [];
-
-        localStorage.setItem('abejos_cache', JSON.stringify({
-          catalogo: state.catalogo,
-          escuchas: state.escuchas
-        }));
-
-        $('sync-status').textContent = `${state.catalogo.length} ítems · En línea`;
-        populateDynamicSelects();
-        renderAll();
-      } catch (err) {
-        console.error(err);
-        $('sync-status').textContent = 'Modo sin conexión (caché)';
-        if (!silent) showToast('No se pudo conectar con Drive: ' + err.message);
-      }
-    }
-
-    async function postToDrive(payload) {
-      const u = state.currentUser || {};
-      const body = Object.assign({}, payload, {
-        idToken: u.idToken || '',
-        userEmail: u.email || '',
-        userName: u.nombre || ''
-      });
-
-      const res = await fetch(APPS_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
-      });
-      const data = await res.json();
-      if (!data.ok) throw new Error(data.error || 'Error al guardar en Google Drive');
-      return data;
-    }
-
-    $('btn-refresh').addEventListener('click', () => {
-      syncFromDrive(false);
-      showToast('Actualizando catálogo…');
-    });
-
-    /* ================= FILTROS Y RENDERIZADO ================= */
-    function uniqueSorted(arr) {
-      return [...new Set(arr.map((v) => String(v || '').trim()).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-    }
-
-    function populateDynamicSelects() {
-      const artistas = uniqueSorted(state.catalogo.map((i) => i.Artista));
-      const generos = uniqueSorted(state.catalogo.map((i) => i.Genero));
-      const ediciones = uniqueSorted(state.catalogo.map((i) => i.Edicion));
-      const anios = uniqueSorted(state.catalogo.map((i) => i['Año'])).reverse();
-      const usuarios = uniqueSorted(state.escuchas.map((e) => e.Usuario_Nombre || e.Usuario_Email));
-
-      const fillSelect = (id, items, defaultLabel, currentVal) => {
-        const sel = $(id);
-        sel.innerHTML = `<option value="">${defaultLabel}</option>` +
-          items.map((x) => `<option value="${escapeHtml(x)}">${escapeHtml(x)}</option>`).join('');
-        sel.value = items.includes(currentVal) ? currentVal : '';
-      };
-
-      fillSelect('f-artista', artistas, 'Todos los artistas', state.filters.artista);
-      fillSelect('f-genero', generos, 'Todos los géneros', state.filters.genero);
-      fillSelect('f-anio', anios, 'Todos los años', state.filters.anio);
-      fillSelect('f-edicion', ediciones, 'Todas las ediciones', state.filters.edicion);
-      fillSelect('f-listen-user', usuarios, 'Todos los usuarios', state.filters.listenUser);
-
-      $('datalist-artistas').innerHTML = artistas.map((a) => `<option value="${escapeHtml(a)}"></option>`).join('');
-      $('datalist-generos').innerHTML = generos.map((g) => `<option value="${escapeHtml(g)}"></option>`).join('');
-    }
-
-    function getPlayCountMap() {
-      const map = {};
-      for (const e of state.escuchas) {
-        map[e.ID_Album] = (map[e.ID_Album] || 0) + 1;
-      }
-      return map;
-    }
-
-    function renderActiveFilterTags() {
-      const tags = [];
-      const f = state.filters;
-      if (f.artista) tags.push(['artista', 'Artista: ' + f.artista]);
-      if (f.genero) tags.push(['genero', 'Género: ' + f.genero]);
-      if (f.anio) tags.push(['anio', 'Año: ' + f.anio]);
-      if (f.edicion) tags.push(['edicion', 'Edición: ' + f.edicion]);
-      if (f.estado) tags.push(['estado', 'Estado: ' + f.estado]);
-
-      $('filter-count-badge').textContent = tags.length ? `(${tags.length})` : '';
-      $('btn-toggle-filters').classList.toggle('active', tags.length > 0 || $('filters-panel').classList.contains('open'));
-
-      $('active-tags').innerHTML = tags.map(([key, label]) => `
-        <span class="tag-chip">
-          ${escapeHtml(label)}
-          <button data-clear-filter="${key}" title="Quitar filtro">✕</button>
-        </span>
-      `).join('');
-
-      $('active-tags').querySelectorAll('[data-clear-filter]').forEach((btn) => {
-        btn.onclick = () => {
-          const k = btn.dataset.clearFilter;
-          state.filters[k] = '';
-          if ($('f-' + k)) $('f-' + k).value = '';
-          renderAll();
-        };
-      });
+      fill('f-artista', uniq(state.albums.map((a) => a.artista)), 'Todos');
+      fill('f-genero', uniq(state.albums.map((a) => a.genero)), 'Todos');
+      fill('f-anio', uniq(state.albums.map((a) => a.anio)).reverse(), 'Todos');
+      fill('f-edicion', uniq(state.albums.map((a) => a.edicion)), 'Todas');
+      fill('f-listen-user', uniq(state.listens.map((l) => l.usuario)), 'Todos los usuarios');
     }
 
     function renderCatalog() {
-      renderActiveFilterTags();
-      const f = state.filters;
-      const q = f.q.toLowerCase().trim();
-      const playCounts = getPlayCountMap();
+      populateFilters();
+      const q = $('search-input').value.trim().toLowerCase();
+      const fmt = state.filters.formato;
+      const artista = $('f-artista').value;
+      const genero = $('f-genero').value;
+      const anio = $('f-anio').value;
+      const edicion = $('f-edicion').value;
+      const estado = $('f-estado').value;
+      const orden = $('f-orden').value || 'recientes';
 
-      let list = state.catalogo.filter((item) => {
-        if (f.formato && item.Formato !== f.formato) return false;
-        if (f.artista && item.Artista !== f.artista) return false;
-        if (f.genero && item.Genero !== f.genero) return false;
-        if (f.anio && String(item['Año']) !== String(f.anio)) return false;
-        if (f.edicion && item.Edicion !== f.edicion) return false;
-        if (f.estado && item.Estado_Fisico !== f.estado) return false;
-
-        if (q) {
-          const haystack = [
-            item.Titulo, item.Artista, item['Año'], item.Edicion,
-            item.Genero, item.Estado_Fisico, item.Formato, item.Notas
-          ].join(' ').toLowerCase();
-          if (!haystack.includes(q)) return false;
-        }
+      let list = state.albums.filter((a) => {
+        if (fmt && a.formato !== fmt) return false;
+        if (artista && a.artista !== artista) return false;
+        if (genero && a.genero !== genero) return false;
+        if (anio && a.anio !== anio) return false;
+        if (edicion && a.edicion !== edicion) return false;
+        if (estado && a.estado !== estado) return false;
+        const tracksText = (a.tracklist || []).map((t) => t.title).join(' ');
+        if (q && !`${a.titulo} ${a.artista} ${a.edicion} ${a.notas} ${tracksText}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
       list = [...list];
-      if (f.orden === 'recientes') list.reverse();
-      else if (f.orden === 'artista') list.sort((a, b) => (a.Artista || '').localeCompare(b.Artista || '', 'es'));
-      else if (f.orden === 'titulo') list.sort((a, b) => (a.Titulo || '').localeCompare(b.Titulo || '', 'es'));
-      else if (f.orden === 'anio_desc') list.sort((a, b) => (parseInt(b['Año']) || 0) - (parseInt(a['Año']) || 0));
-      else if (f.orden === 'anio_asc') list.sort((a, b) => (parseInt(a['Año']) || 9999) - (parseInt(b['Año']) || 9999));
+      if (orden === 'artista') list.sort((a, b) => a.artista.localeCompare(b.artista, 'es'));
+      else if (orden === 'titulo') list.sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'));
+      else if (orden === 'anio_desc') list.sort((a, b) => (parseInt(b.anio) || 0) - (parseInt(a.anio) || 0));
 
-      $('results-counter').textContent = `${list.length} de ${state.catalogo.length} ítems`;
-      $('total-listens-counter').textContent = `${state.escuchas.length} escuchas registradas`;
+      $('catalog-count').textContent = `${list.length} de ${state.albums.length} ítems`;
+      $('listens-count').textContent = `${state.listens.length} escuchas`;
 
-      const container = $('catalog-container');
-      if (list.length === 0) {
-        container.className = '';
-        container.innerHTML = `
-          <div class="empty-state">
-            <div style="font-size:2.2rem;">🐝</div>
-            <h3>${state.catalogo.length === 0 ? 'Tu acervo está listo para estrenarse' : 'Sin coincidencias con estos filtros'}</h3>
-            <p>${state.catalogo.length === 0
-              ? 'Toca el botón central (+) para registrar tu primer CD, vinilo o DVD físico.'
-              : 'Prueba limpiando la búsqueda o cambiando los filtros seleccionados.'}</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.className = 'catalog-grid';
-      container.innerHTML = list.map((item) => {
-        const plays = playCounts[item.ID] || 0;
-        const icon = item.Formato === 'Vinilo' ? '⚫' : (item.Formato === 'DVD' ? '📀' : '💿');
-        const coverHtml = item.Portada_URL
-          ? `<img src="${escapeHtml(item.Portada_URL)}" alt="${escapeHtml(item.Titulo)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" /><div class="cover-placeholder" style="display:none;">${icon}</div>`
-          : `<div class="cover-placeholder">${icon}</div>`;
-
+      $('catalog-grid').innerHTML = list.map((a) => {
+        const plays = state.listens.filter((l) => l.albumId === a.id).length;
+        const trackCount = (a.tracklist || []).length;
         return `
-          <article class="album-card" data-album-id="${escapeHtml(item.ID)}">
-            <div class="cover-wrap">
-              ${coverHtml}
-              <span class="badge-format">${escapeHtml(item.Formato || 'CD')}</span>
-              ${plays > 0 ? `<span class="badge-plays">🎧 ${plays}</span>` : ''}
+          <article onclick="openAlbumDetail('${a.id}')" class="cursor-pointer rounded-2xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden">
+            <div class="relative aspect-square bg-[var(--surface-alt)]">
+              <img src="${escapeHtml(a.portada)}" alt="${escapeHtml(a.titulo)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-bold">${escapeHtml(a.formato)}</span>
+              ${trackCount ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-zinc-200 text-[10px] font-semibold">${trackCount} pistas</span>` : ''}
+              ${plays ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-amber-400 text-[10px] font-bold">🎧 ${plays}</span>` : ''}
             </div>
-            <div class="card-body">
-              <div class="card-title">${escapeHtml(item.Titulo)}</div>
-              <div class="card-artist">${escapeHtml(item.Artista)}</div>
-              <div class="card-meta">
-                <span>${escapeHtml(item['Año'] || '—')}</span>
-                <span class="cond-dot">
-                  <span class="dot dot-${escapeHtml(item.Estado_Fisico || 'Bueno')}"></span>
-                  ${escapeHtml(item.Estado_Fisico || 'Bueno')}
-                </span>
+            <div class="p-3 space-y-1">
+              <div class="text-sm font-bold truncate">${escapeHtml(a.titulo)}</div>
+              <div class="text-xs text-[var(--text-muted)] truncate">${escapeHtml(a.artista)}</div>
+              <div class="flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-0.5">
+                <span>${escapeHtml(a.anio || '—')}</span>
+                <span class="inline-flex items-center gap-1 font-semibold"><span class="w-2 h-2 rounded-full dot-${escapeHtml(a.estado)}"></span>${escapeHtml(a.estado)}</span>
               </div>
             </div>
           </article>
         `;
       }).join('');
-
-      container.querySelectorAll('.album-card').forEach((card) => {
-        card.addEventListener('click', () => openAlbumDetail(card.dataset.albumId));
-      });
     }
 
-    function renderListensView() {
-      const container = $('listens-container');
-      const albumMap = Object.fromEntries(state.catalogo.map((a) => [a.ID, a]));
-      const fUser = state.filters.listenUser;
+    function openAlbumForm(album) {
+      $('album-form-title').textContent = album ? 'Editar disco físico' : 'Registrar disco físico';
+      $('a-id').value = album ? album.id : '';
+      $('a-collection-id').value = album ? (album.collectionId || '') : '';
+      $('a-mbid').value = album ? (album.mbid || '') : '';
+      $('a-formato').value = album ? album.formato : 'CD';
+      $('a-estado').value = album ? album.estado : 'Bueno';
+      $('a-titulo').value = album ? album.titulo : '';
+      $('a-artista').value = album ? album.artista : '';
+      $('a-anio').value = album ? album.anio : '';
+      $('a-genero').value = album ? album.genero : '';
+      $('a-edicion').value = album ? album.edicion : '';
+      $('a-notes').value = album ? album.notas : '';
+      albumPendingImg = album ? (album.portada || '') : '';
+      $('a-portada').value = albumPendingImg;
+      $('album-img-preview').innerHTML = albumPendingImg
+        ? `<img src="${escapeHtml(albumPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />`
+        : '💿';
+      draftTracklist = album && Array.isArray(album.tracklist)
+        ? album.tracklist.map((t, i) => ({ trackNumber: t.trackNumber || i + 1, title: t.title, duration: t.duration || '' }))
+        : [];
+      $('tracklist-status').textContent = draftTracklist.length ? `${draftTracklist.length} pistas cargadas` : 'Se carga automáticamente al confirmar portada';
+      renderDraftTracklist();
+      openModal('modal-album-form');
+    }
 
-      let list = [...state.escuchas].reverse();
-      if (fUser) {
-        list = list.filter((e) => (e.Usuario_Nombre || e.Usuario_Email) === fUser);
-      }
-
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <div style="font-size:2rem;">🎧</div>
-            <h3>Aún no hay escuchas registradas</h3>
-            <p>Abre cualquier disco del catálogo y pulsa "Registrar escucha" cada vez que lo reproduzcan.</p>
-          </div>
-        `;
+    function renderDraftTracklist() {
+      const box = $('a-tracklist-draft');
+      if (!draftTracklist.length) {
+        box.innerHTML = '<div class="text-[11px] text-[var(--text-muted)]">Sin pistas todavía. Usa el buscador de portada o agrega manualmente.</div>';
         return;
       }
+      box.innerHTML = draftTracklist.map((t, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-[var(--surface)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs">
+          <div class="min-w-0 flex-1 flex items-center gap-2">
+            <span class="text-[var(--text-muted)] font-bold w-5 shrink-0">${idx + 1}.</span>
+            <input type="text" value="${escapeHtml(t.title)}" onchange="updateDraftTrack(${idx}, 'title', this.value)" class="bg-transparent border-none text-xs font-medium w-full outline-none" />
+          </div>
+          <input type="text" value="${escapeHtml(t.duration || '')}" placeholder="--:--" onchange="updateDraftTrack(${idx}, 'duration', this.value)" class="w-12 text-center bg-[var(--surface-alt)] border border-[var(--border)] rounded-lg px-1 py-0.5 text-[11px]" />
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveDraftTrack(${idx}, -1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↑</button>
+            <button type="button" onclick="moveDraftTrack(${idx}, 1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↓</button>
+            <button type="button" onclick="removeDraftTrack(${idx})" class="px-1.5 py-0.5 rounded text-red-500">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
 
-      container.innerHTML = list.map((e) => {
-        const alb = albumMap[e.ID_Album];
-        const thumb = (alb && alb.Portada_URL)
-          ? `<img src="${escapeHtml(alb.Portada_URL)}" referrerpolicy="no-referrer" alt="" />`
-          : '💿';
-        return `
-          <div class="listen-card" data-open-album="${escapeHtml(e.ID_Album)}" style="cursor:pointer;">
-            <div class="listen-thumb">${thumb}</div>
-            <div class="listen-info">
-              <div class="listen-album">${escapeHtml(e.Titulo_Album || (alb && alb.Titulo) || 'Álbum')}</div>
-              <div class="listen-artist">${escapeHtml(e.Artista || (alb && alb.Artista) || '')}</div>
-              <div class="listen-user">
-                👤 <strong>${escapeHtml(e.Usuario_Nombre || e.Usuario_Email)}</strong> · ${escapeHtml(formatDate(e.Fecha_Hora))}
+    function addTrackToDraft() {
+      const title = $('a-track-title').value.trim();
+      const duration = $('a-track-dur').value.trim();
+      if (!title) return;
+      draftTracklist.push({ trackNumber: draftTracklist.length + 1, title, duration });
+      $('a-track-title').value = '';
+      $('a-track-dur').value = '';
+      $('tracklist-status').textContent = `${draftTracklist.length} pistas en el tracklist`;
+      renderDraftTracklist();
+    }
+
+    function updateDraftTrack(idx, field, val) {
+      if (!draftTracklist[idx]) return;
+      draftTracklist[idx][field] = val.trim();
+    }
+
+    function moveDraftTrack(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= draftTracklist.length) return;
+      const tmp = draftTracklist[idx];
+      draftTracklist[idx] = draftTracklist[target];
+      draftTracklist[target] = tmp;
+      draftTracklist = draftTracklist.map((t, i) => ({ ...t, trackNumber: i + 1 }));
+      renderDraftTracklist();
+    }
+
+    function removeDraftTrack(idx) {
+      draftTracklist.splice(idx, 1);
+      draftTracklist = draftTracklist.map((t, i) => ({ ...t, trackNumber: i + 1 }));
+      $('tracklist-status').textContent = `${draftTracklist.length} pistas en el tracklist`;
+      renderDraftTracklist();
+    }
+
+    async function fetchTracklistAuto(notify = false) {
+      const collectionId = $('a-collection-id').value.trim();
+      const mbid = $('a-mbid').value.trim();
+      const titulo = $('a-titulo').value.trim();
+      const artista = $('a-artista').value.trim();
+
+      $('tracklist-status').textContent = 'Cargando tracklist automático…';
+      let tracks = [];
+
+      const parseItunesLookup = (j) => {
+        if (!j || !Array.isArray(j.results)) return [];
+        return j.results
+          .filter((row) => row && row.wrapperType === 'track' && row.trackName)
+          .map((row, idx) => ({
+            trackNumber: row.trackNumber || idx + 1,
+            title: row.trackName,
+            duration: formatMs(row.trackTimeMillis)
+          }));
+      };
+
+      // 1. iTunes lookup por collectionId
+      if (collectionId) {
+        try {
+          const j = await fetchJsonWithJsonpFallback(`https://itunes.apple.com/lookup?id=${encodeURIComponent(collectionId)}&entity=song&limit=200`);
+          tracks = parseItunesLookup(j);
+        } catch (e) {}
+      }
+
+      // 2. Búsqueda de álbumes en iTunes (por artista + título, luego solo título)
+      if (!tracks.length && (titulo || artista)) {
+        const queries = [
+          `${artista} ${titulo}`.trim(),
+          titulo,
+          `${titulo} ${artista}`.trim()
+        ].filter(Boolean);
+
+        for (const qTerm of queries) {
+          try {
+            const searchJ = await fetchJsonWithJsonpFallback(`https://itunes.apple.com/search?term=${encodeURIComponent(qTerm)}&entity=album&limit=8`);
+            const albums = Array.isArray(searchJ?.results) ? searchJ.results : [];
+            const artistLower = artista.toLowerCase();
+            albums.sort((a, b) => {
+              const aMatch = artistLower && String(a.artistName || '').toLowerCase().includes(artistLower) ? 0 : 1;
+              const bMatch = artistLower && String(b.artistName || '').toLowerCase().includes(artistLower) ? 0 : 1;
+              return aMatch - bMatch;
+            });
+            for (const alb of albums.slice(0, 3)) {
+              if (!alb.collectionId) continue;
+              const lj = await fetchJsonWithJsonpFallback(`https://itunes.apple.com/lookup?id=${encodeURIComponent(alb.collectionId)}&entity=song&limit=200`);
+              const found = parseItunesLookup(lj);
+              if (found.length) {
+                tracks = found;
+                $('a-collection-id').value = String(alb.collectionId);
+                break;
+              }
+            }
+            if (tracks.length) break;
+          } catch (e) {}
+        }
+      }
+
+      // 3. Respaldo MusicBrainz recordings por mbid o búsqueda de release
+      if (!tracks.length && mbid) {
+        try {
+          const r = await fetch(`https://musicbrainz.org/ws/2/release/${encodeURIComponent(mbid)}?inc=recordings&fmt=json`);
+          const j = await r.json();
+          const media = Array.isArray(j.media) ? j.media : [];
+          for (const m of media) {
+            for (const tr of (m.tracks || [])) {
+              const tTitle = tr.title || (tr.recording && tr.recording.title) || '';
+              if (tTitle) {
+                tracks.push({
+                  trackNumber: tracks.length + 1,
+                  title: tTitle,
+                  duration: formatMs(tr.length || (tr.recording && tr.recording.length))
+                });
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!tracks.length && (titulo || artista)) {
+        try {
+          const qMb = encodeURIComponent(`release:"${titulo}"${artista ? ` AND artist:"${artista}"` : ''}`);
+          const sr = await fetch(`https://musicbrainz.org/ws/2/release/?query=${qMb}&fmt=json&limit=1`);
+          const sj = await sr.json();
+          const relId = sj && sj.releases && sj.releases[0] && sj.releases[0].id;
+          if (relId) {
+            const r = await fetch(`https://musicbrainz.org/ws/2/release/${encodeURIComponent(relId)}?inc=recordings&fmt=json`);
+            const j = await r.json();
+            const media = Array.isArray(j.media) ? j.media : [];
+            for (const m of media) {
+              for (const tr of (m.tracks || [])) {
+                const tTitle = tr.title || (tr.recording && tr.recording.title) || '';
+                if (tTitle) {
+                  tracks.push({
+                    trackNumber: tracks.length + 1,
+                    title: tTitle,
+                    duration: formatMs(tr.length || (tr.recording && tr.recording.length))
+                  });
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (tracks.length) {
+        draftTracklist = tracks;
+        $('tracklist-status').textContent = `Cargado automáticamente (${tracks.length} pistas)`;
+        renderDraftTracklist();
+        if (notify) showToast(`Tracklist cargado (${tracks.length} pistas)`);
+      } else {
+        $('tracklist-status').textContent = draftTracklist.length
+          ? `Sin cambios en API · Conservando ${draftTracklist.length} pistas`
+          : 'No se encontró tracklist automático; puedes añadirlo manual';
+        if (notify) showToast('No se encontró tracklist automático para este ítem');
+      }
+    }
+
+    function saveAlbum(e) {
+      e.preventDefault();
+      const id = $('a-id').value;
+      const titulo = $('a-titulo').value.trim();
+      const artista = $('a-artista').value.trim();
+      const existing = id ? state.albums.find((x) => x.id === id) : null;
+      const data = {
+        id: id || ('ALB-' + Date.now()),
+        formato: $('a-formato').value,
+        titulo,
+        artista,
+        anio: $('a-anio').value.trim(),
+        genero: $('a-genero').value.trim(),
+        edicion: $('a-edicion').value.trim() || 'Estándar',
+        estado: $('a-estado').value,
+        notas: $('a-notes').value.trim(),
+        collectionId: $('a-collection-id').value.trim(),
+        mbid: $('a-mbid').value.trim(),
+        portada: $('a-portada').value || albumPendingImg || (existing && existing.portada) || makeArt(titulo.slice(0, 8).toUpperCase(), artista.slice(0, 12).toUpperCase(), '#27272a', '#09090b'),
+        tracklist: draftTracklist.map((t, i) => ({ trackNumber: i + 1, title: t.title, duration: t.duration || '' }))
+      };
+      if (id) {
+        const idx = state.albums.findIndex((x) => x.id === id);
+        if (idx > -1) state.albums[idx] = data;
+      } else {
+        state.albums.unshift(data);
+      }
+      saveState();
+      closeModal('modal-album-form');
+      switchTab('catalogo');
+      renderCatalog();
+      showToast(id ? 'Disco y tracklist actualizados' : 'Disco guardado con tracklist');
+    }
+
+    function deleteAlbum(albumId) {
+      state.albums = state.albums.filter((x) => x.id !== albumId);
+      saveState();
+      closeModal('modal-album-detail');
+      renderCatalog();
+      showToast('Disco eliminado');
+    }
+
+    function openAlbumDetail(albumId) {
+      const a = state.albums.find((x) => x.id === albumId);
+      if (!a) return;
+      const listens = state.listens.filter((l) => l.albumId === albumId).slice().reverse();
+      const tracks = Array.isArray(a.tracklist) ? a.tracklist : [];
+      $('album-detail-body').innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex gap-3">
+            <img src="${escapeHtml(a.portada)}" referrerpolicy="no-referrer" class="w-20 h-20 rounded-2xl object-cover border border-[var(--border)] shrink-0" />
+            <div>
+              <div class="text-[11px] font-bold text-[var(--accent)]">${escapeHtml(a.formato)} · ${escapeHtml(a.anio || '—')}</div>
+              <h3 class="text-base font-extrabold m-0">${escapeHtml(a.titulo)}</h3>
+              <div class="text-xs text-[var(--text-muted)] mt-0.5">
+                <span class="artist-link" onclick="closeModal('modal-album-detail'); openArtistHub('${escapeHtml(encodeURIComponent(a.artista))}')">${escapeHtml(a.artista)}</span> · ${escapeHtml(a.estado)}
               </div>
-              ${e.Comentario ? `<div class="listen-comment">“${escapeHtml(e.Comentario)}”</div>` : ''}
+              <div class="text-[11px] text-[var(--text-muted)] mt-0.5">${escapeHtml(a.genero || '—')} · ${escapeHtml(a.edicion || 'Estándar')}</div>
             </div>
           </div>
+          <button onclick="closeModal('modal-album-detail')" class="icon-btn">✕</button>
+        </div>
+        ${a.notas ? `<p class="text-xs bg-[var(--surface-alt)] p-3 rounded-xl m-0">${escapeHtml(a.notas)}</p>` : ''}
+
+        <!-- Tracklist del álbum -->
+        <div class="rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)] p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">Tracklist</span>
+            <span class="text-[11px] text-[var(--text-muted)]">${tracks.length} pistas</span>
+          </div>
+          ${tracks.length ? `
+            <ol class="m-0 p-0 list-none divide-y divide-[var(--border)] text-xs">
+              ${tracks.map((t, idx) => `
+                <li class="py-1.5 flex items-center justify-between gap-2">
+                  <span class="truncate"><strong class="text-[var(--text-muted)] mr-1.5">${t.trackNumber || idx + 1}.</strong>${escapeHtml(t.title)}</span>
+                  ${t.duration ? `<span class="text-[11px] text-[var(--text-muted)] shrink-0">${escapeHtml(t.duration)}</span>` : ''}
+                </li>
+              `).join('')}
+            </ol>
+          ` : '<div class="text-xs text-[var(--text-muted)]">Sin tracklist registrado para este álbum.</div>'}
+        </div>
+
+        <form onsubmit="addListen(event, '${a.id}')" class="flex gap-2">
+          <input id="listen-comment" type="text" placeholder="Comentario de escucha (opcional)…" class="input-base text-xs flex-1" />
+          <button class="px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold shrink-0">Escuchado</button>
+        </form>
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold">Historial de escuchas (${listens.length})</div>
+          ${listens.length ? listens.map((l) => `<div class="text-xs bg-[var(--surface-alt)] p-2.5 rounded-xl"><strong>${escapeHtml(l.usuario)}</strong> · <span class="text-[var(--text-muted)]">${escapeHtml(l.fecha)}</span>${l.comentario ? `<div class="mt-0.5">“${escapeHtml(l.comentario)}”</div>` : ''}</div>`).join('') : '<div class="text-xs text-[var(--text-muted)]">Sin escuchas aún.</div>'}
+        </div>
+        <div class="flex gap-2 pt-2 border-t border-[var(--border)]">
+          <button type="button" onclick="closeModal('modal-album-detail'); openAlbumForm(state.albums.find(x=>x.id==='${a.id}'))" class="flex-1 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold">✏️ Editar álbum</button>
+          <button type="button" onclick="deleteAlbum('${a.id}')" class="px-4 py-2 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs font-semibold">🗑️ Eliminar</button>
+        </div>
+      `;
+      openModal('modal-album-detail');
+    }
+
+    function addListen(e, albumId) {
+      e.preventDefault();
+      const a = state.albums.find((x) => x.id === albumId);
+      const u = state.users[state.activeUserIdx];
+      state.listens.push({
+        id: 'LIS-' + Date.now(),
+        albumId,
+        titulo: a.titulo,
+        artista: a.artista,
+        usuario: u.name,
+        fecha: new Date().toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        comentario: $('listen-comment').value.trim()
+      });
+      saveState();
+      renderCatalog();
+      renderListens();
+      openAlbumDetail(albumId);
+      showToast('Escucha registrada');
+    }
+
+    function saveQuickListen(e) {
+      e.preventDefault();
+      const albumId = $('ql-album').value;
+      const a = state.albums.find((x) => x.id === albumId);
+      if (!a) return;
+      const u = state.users[state.activeUserIdx];
+      state.listens.push({
+        id: 'LIS-' + Date.now(),
+        albumId,
+        titulo: a.titulo,
+        artista: a.artista,
+        usuario: u.name,
+        fecha: new Date().toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        comentario: $('ql-comment').value.trim()
+      });
+      saveState();
+      closeModal('modal-quick-listen');
+      switchTab('escuchas');
+      renderCatalog();
+      renderListens();
+      showToast('Escucha registrada');
+    }
+
+    function renderListens() {
+      populateFilters();
+      const uFilter = $('f-listen-user').value;
+      const list = state.listens.slice().reverse().filter((l) => !uFilter || l.usuario === uFilter);
+      $('listens-container').innerHTML = list.length ? list.map((l) => `
+        <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3.5">
+          <div class="text-sm font-bold cursor-pointer" onclick="openAlbumDetail('${escapeHtml(l.albumId)}')">
+            ${escapeHtml(l.titulo)} <span class="font-normal text-[var(--text-muted)]">·</span>
+            <span class="artist-link" onclick="event.stopPropagation(); openArtistHub('${escapeHtml(encodeURIComponent(l.artista))}')">${escapeHtml(l.artista)}</span>
+          </div>
+          <div class="text-xs text-[var(--text-muted)] mt-0.5">👤 ${escapeHtml(l.usuario)} · ${escapeHtml(l.fecha)}</div>
+          ${l.comentario ? `<div class="text-xs bg-[var(--surface-alt)] rounded-xl px-3 py-1.5 mt-2">“${escapeHtml(l.comentario)}”</div>` : ''}
+        </div>
+      `).join('') : '<div class="text-sm text-[var(--text-muted)] text-center py-10">Sin escuchas para este filtro.</div>';
+    }
+
+    function setFinishFilter(fin) {
+      state.filters.finish = fin;
+      document.querySelectorAll('[data-finish]').forEach((b) => b.classList.toggle('active', b.dataset.finish === fin));
+      renderConcerts();
+    }
+
+    function renderConcerts() {
+      const fin = state.filters.finish;
+      const list = state.concerts.filter((c) => !fin || c.acabado === fin);
+      $('concerts-container').innerHTML = list.length ? list.map((c) => {
+        const cls = c.acabado === 'silver' ? 'ticket-finish-silver' : 'ticket-finish-gold';
+        const imgHtml = c.imagen ? `<img src="${escapeHtml(c.imagen)}" alt="${escapeHtml(c.artista)}" referrerpolicy="no-referrer" />` : '';
+        return `
+          <article onclick="openConcertBack('${escapeHtml(c.id)}')" class="ticket-card ${cls}">
+            <div class="ticket-art">
+              ${imgHtml}
+              <div class="ticket-art-overlay">
+                <div class="ticket-tour">${escapeHtml(c.gira)}</div>
+                <div class="ticket-artist">${escapeHtml(c.artista)}</div>
+              </div>
+            </div>
+            <aside class="ticket-stub">
+              <div><div class="stub-label">Venue</div><div class="stub-val">${escapeHtml(c.venue || 'Por definir')}</div></div>
+              <div><div class="stub-label">Fecha</div><div class="stub-val">${escapeHtml(c.fecha || '—')}</div></div>
+              <div><div class="stub-label">Hora</div><div class="stub-val">${escapeHtml(c.hora || '—')}</div></div>
+            </aside>
+          </article>
         `;
-      }).join('');
+      }).join('') : '<div class="text-sm text-[var(--text-muted)] text-center py-10">No hay conciertos con este acabado.</div>';
+    }
 
-      container.querySelectorAll('[data-open-album]').forEach((el) => {
-        el.onclick = () => {
-          if (albumMap[el.dataset.openAlbum]) openAlbumDetail(el.dataset.openAlbum);
+    function openConcertBack(concertId) {
+      const c = state.concerts.find((x) => x.id === concertId);
+      if (!c) return;
+      const cls = c.acabado === 'silver' ? 'ticket-finish-silver' : 'ticket-finish-gold';
+      const songs = Array.isArray(c.setlist) ? c.setlist : [];
+      $('concert-back-body').innerHTML = `
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold m-0">Reverso del boleto</h3>
+          <button onclick="closeModal('modal-concert-back')" class="icon-btn">✕</button>
+        </div>
+        <div class="ticket-back ${cls} space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--ticket-accent)]">${escapeHtml(c.gira)}</div>
+              <div class="text-xl font-extrabold mt-0.5">
+                <span class="artist-link" onclick="closeModal('modal-concert-back'); openArtistHub('${escapeHtml(encodeURIComponent(c.artista))}')">${escapeHtml(c.artista)}</span>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--ticket-border)]">${c.acabado === 'silver' ? 'Plateado' : 'Dorado'}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs bg-[var(--surface)]/70 p-3 rounded-xl border border-[var(--border)]">
+            <div class="col-span-2"><div class="stub-label">Venue</div><div class="stub-val">${escapeHtml(c.venue || '—')}</div></div>
+            <div><div class="stub-label">Fecha</div><div class="stub-val">${escapeHtml(c.fecha || '—')}</div></div>
+            <div><div class="stub-label">Hora</div><div class="stub-val">${escapeHtml(c.hora || '—')}</div></div>
+          </div>
+          <div class="ticket-back-perforation"></div>
+          <div>
+            <div class="text-xs font-bold mb-2">Setlist (${songs.length} canciones)</div>
+            ${songs.length ? `
+              <ol class="m-0 pl-5 space-y-1.5 text-xs">
+                ${songs.map((s) => `<li class="font-medium">${escapeHtml(s)}</li>`).join('')}
+              </ol>
+            ` : '<div class="text-xs text-[var(--text-muted)]">Sin canciones registradas en el setlist.</div>'}
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('modal-concert-back'); openConcertForm(state.concerts.find(x=>x.id==='${c.id}'))" class="flex-1 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">✏️ Editar boleto y setlist</button>
+        </div>
+      `;
+      openModal('modal-concert-back');
+    }
+
+    function openConcertForm(concert) {
+      $('concert-form-title').textContent = concert ? 'Editar concierto' : 'Registrar concierto';
+      $('c-id').value = concert ? concert.id : '';
+      $('c-artista').value = concert ? concert.artista : '';
+      $('c-gira').value = concert ? concert.gira : '';
+      $('c-venue').value = concert ? concert.venue : '';
+      $('c-fecha').value = concert ? concert.fecha : '';
+      $('c-hora').value = concert ? concert.hora : '21:00';
+      $('c-acabado').value = concert ? concert.acabado : 'gold';
+      concertPendingImg = concert ? (concert.imagen || '') : '';
+      $('c-img-url').value = concertPendingImg;
+      $('concert-img-preview').innerHTML = concertPendingImg ? `<img src="${escapeHtml(concertPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : '🎟️';
+      draftSetlist = concert && Array.isArray(concert.setlist) ? [...concert.setlist] : [];
+      renderDraftSetlist();
+      openModal('modal-concert-form');
+    }
+
+    function renderDraftSetlist() {
+      const box = $('c-setlist-draft');
+      if (!draftSetlist.length) {
+        box.innerHTML = '<div class="text-[11px] text-[var(--text-muted)]">Añade canciones con el autocompletado o escribe una y pulsa + Añadir.</div>';
+        return;
+      }
+      box.innerHTML = draftSetlist.map((song, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-[var(--surface)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs">
+          <span class="truncate"><strong>${idx + 1}.</strong> ${escapeHtml(song)}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveDraftSong(${idx}, -1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↑</button>
+            <button type="button" onclick="moveDraftSong(${idx}, 1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↓</button>
+            <button type="button" onclick="removeDraftSong(${idx})" class="px-1.5 py-0.5 rounded text-red-500">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addSongToDraftSetlist(customTitle) {
+      const val = (customTitle ?? $('c-song-input').value).trim();
+      if (!val) return;
+      draftSetlist.push(val);
+      $('c-song-input').value = '';
+      $('song-suggestions').classList.remove('open');
+      renderDraftSetlist();
+    }
+
+    function moveDraftSong(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= draftSetlist.length) return;
+      const tmp = draftSetlist[idx];
+      draftSetlist[idx] = draftSetlist[target];
+      draftSetlist[target] = tmp;
+      renderDraftSetlist();
+    }
+
+    function removeDraftSong(idx) {
+      draftSetlist.splice(idx, 1);
+      renderDraftSetlist();
+    }
+
+    function jsonpRequest(url, timeoutMs = 6000) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'fonotecJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        const sep = url.indexOf('?') > -1 ? '&' : '?';
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('JSONP timeout'));
+        }, timeoutMs);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
         };
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('JSONP load error'));
+        };
+        script.src = url + sep + 'callback=' + cbName;
+        document.body.appendChild(script);
       });
     }
 
-    function renderAll() {
-      renderCatalog();
-      renderListensView();
-    }
-
-    /* ================= EVENTOS DE BÚSQUEDA Y FILTROS ================= */
-    $('search-input').addEventListener('input', (e) => {
-      state.filters.q = e.target.value;
-      $('btn-clear-search').style.display = e.target.value ? 'block' : 'none';
-      renderCatalog();
-    });
-    $('btn-clear-search').addEventListener('click', () => {
-      $('search-input').value = '';
-      state.filters.q = '';
-      $('btn-clear-search').style.display = 'none';
-      renderCatalog();
-    });
-
-    $('btn-toggle-filters').addEventListener('click', () => {
-      $('filters-panel').classList.toggle('open');
-      renderActiveFilterTags();
-    });
-
-    $('format-pills').querySelectorAll('.pill').forEach((pill) => {
-      pill.addEventListener('click', () => {
-        $('format-pills').querySelectorAll('.pill').forEach((p) => p.classList.remove('active'));
-        pill.classList.add('active');
-        state.filters.formato = pill.dataset.format;
-        renderCatalog();
-      });
-    });
-
-    ['artista', 'genero', 'anio', 'edicion', 'estado', 'orden'].forEach((k) => {
-      $('f-' + k).addEventListener('change', (e) => {
-        state.filters[k] = e.target.value;
-        renderCatalog();
-      });
-    });
-
-    $('btn-reset-filters').addEventListener('click', () => {
-      state.filters = Object.assign(state.filters, {
-        q: '', formato: '', artista: '', genero: '', anio: '', edicion: '', estado: '', orden: 'recientes'
-      });
-      $('search-input').value = '';
-      $('btn-clear-search').style.display = 'none';
-      ['artista', 'genero', 'anio', 'edicion', 'estado'].forEach((k) => $('f-' + k).value = '');
-      $('f-orden').value = 'recientes';
-      $('format-pills').querySelectorAll('.pill').forEach((p) => p.classList.toggle('active', p.dataset.format === ''));
-      renderCatalog();
-    });
-
-    $('f-listen-user').addEventListener('change', (e) => {
-      state.filters.listenUser = e.target.value;
-      renderListensView();
-    });
-
-    /* ================= NAVEGACIÓN INFERIOR ================= */
-    function switchTab(tab) {
-      const isCat = tab === 'catalogo';
-      $('view-catalogo').style.display = isCat ? 'block' : 'none';
-      $('view-escuchas').style.display = isCat ? 'none' : 'block';
-      $('nav-catalogo').classList.toggle('active', isCat);
-      $('nav-escuchas').classList.toggle('active', !isCat);
-    }
-    $('nav-catalogo').onclick = () => switchTab('catalogo');
-    $('nav-escuchas').onclick = () => switchTab('escuchas');
-
-    /* ================= BÚSQUEDA DE PORTADA EN INTERNET CON CONFIRMACIÓN ================= */
-    async function searchCoversOnline(titulo, artista) {
-      const query = `${artista} ${titulo}`.trim();
-      const results = [];
-
-      // Fuente 1: iTunes Search API (alta resolución 600x600)
+    async function fetchJsonWithJsonpFallback(url) {
       try {
-        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=album&limit=8`;
-        const resp = await fetch(url);
-        const json = await resp.json();
-        if (json && Array.isArray(json.results)) {
-          for (const r of json.results) {
-            if (r.artworkUrl100) {
-              results.push({
-                coverUrl: r.artworkUrl100.replace('100x100bb', '600x600bb'),
-                thumbUrl: r.artworkUrl100.replace('100x100bb', '300x300bb'),
-                title: r.collectionName || titulo,
-                artist: r.artistName || artista,
-                year: r.releaseDate ? r.releaseDate.slice(0, 4) : '',
-                genre: r.primaryGenreName || ''
+        const r = await fetch(url);
+        if (r.ok) return await r.json();
+      } catch (e) {}
+      return await jsonpRequest(url);
+    }
+
+    function handleSongAutocomplete(query) {
+      clearTimeout(songTimer);
+      const box = $('song-suggestions');
+      const q = query.trim();
+      if (q.length < 1) { box.classList.remove('open'); return; }
+      const artist = $('c-artista').value.trim();
+      songTimer = setTimeout(async () => {
+        let items = [];
+        const qLower = q.toLowerCase();
+
+        // 0. Sugerencias inmediatas del catálogo y setlists locales
+        const localTracks = [];
+        (state.albums || []).forEach((a) => {
+          if (!artist || a.artista.toLowerCase().includes(artist.toLowerCase())) {
+            (a.tracklist || []).forEach((t) => {
+              if ((t.title || '').toLowerCase().includes(qLower)) {
+                localTracks.push({ title: t.title, sub: `${a.artista} · ${a.titulo}` });
+              }
+            });
+          }
+        });
+
+        // 1. iTunes Search API (fetch + JSONP fallback)
+        try {
+          const term = `${artist} ${q}`.trim();
+          const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=12`;
+          const j = await fetchJsonWithJsonpFallback(url);
+          if (j && Array.isArray(j.results)) {
+            const artistLower = artist.toLowerCase();
+            const mapped = j.results
+              .filter((it) => it && it.trackName)
+              .map((it) => ({
+                title: it.trackName,
+                sub: it.artistName || artist || 'iTunes',
+                _prio: artistLower && String(it.artistName || '').toLowerCase().includes(artistLower) ? 0 : 1
+              }));
+            mapped.sort((a, b) => a._prio - b._prio);
+            items = mapped;
+          }
+        } catch (e) {}
+
+        // 2. Respaldo MusicBrainz recordings
+        if (!items.length) {
+          try {
+            const mbQuery = artist ? `recording:"${q}" AND artist:"${artist}"` : `recording:"${q}"`;
+            const mbR = await fetch(`https://musicbrainz.org/ws/2/recording/?query=${encodeURIComponent(mbQuery)}&fmt=json&limit=8`);
+            const mbJ = await mbR.json();
+            if (mbJ && Array.isArray(mbJ.recordings)) {
+              items = mbJ.recordings.map((rec) => ({
+                title: rec.title,
+                sub: (rec['artist-credit'] && rec['artist-credit'][0] && rec['artist-credit'][0].name) || artist || 'MusicBrainz'
+              }));
+            }
+          } catch (e) {}
+        }
+
+        // 3. Combinar locales + fallback
+        const fallback = FALLBACK_SONGS
+          .filter((s) => s.toLowerCase().includes(qLower))
+          .map((s) => ({ title: s, sub: artist || 'Sugerencia' }));
+
+        const merged = [];
+        const seen = new Set();
+        for (const it of [...localTracks, ...items, ...fallback]) {
+          const key = `${it.title.toLowerCase()}|${it.sub.toLowerCase()}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          merged.push(it);
+          if (merged.length >= 8) break;
+        }
+
+        if (!merged.length) { box.classList.remove('open'); return; }
+        box.innerHTML = merged.map((it) => `<div class="autocomplete-item" data-song="${escapeHtml(it.title)}"><strong>${escapeHtml(it.title)}</strong> <span class="text-[var(--text-muted)]">· ${escapeHtml(it.sub)}</span></div>`).join('');
+        box.classList.add('open');
+        box.querySelectorAll('.autocomplete-item').forEach((el) => {
+          el.onclick = () => addSongToDraftSetlist(el.dataset.song);
+        });
+      }, 220);
+    }
+
+    function handleVenueAutocomplete(query) {
+      clearTimeout(venueTimer);
+      const box = $('venue-suggestions');
+      const q = query.trim();
+      if (q.length < 2) { box.classList.remove('open'); return; }
+      venueTimer = setTimeout(async () => {
+        let items = [];
+        try {
+          const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(q)}`);
+          const data = await r.json();
+          if (Array.isArray(data)) items = data.map((d) => d.display_name);
+        } catch (e) {}
+        if (!items.length) {
+          items = FALLBACK_VENUES.filter((v) => v.toLowerCase().includes(q.toLowerCase()));
+        }
+        if (!items.length) { box.classList.remove('open'); return; }
+        box.innerHTML = items.map((v) => `<div class="autocomplete-item">${escapeHtml(v)}</div>`).join('');
+        box.classList.add('open');
+        box.querySelectorAll('.autocomplete-item').forEach((el) => {
+          el.onclick = () => { $('c-venue').value = el.textContent; box.classList.remove('open'); };
+        });
+      }, 300);
+    }
+
+    async function searchAlbumCovers(mode) {
+      coverSearchMode = mode;
+      const isAlbum = mode === 'album';
+      const artista = (isAlbum ? $('a-artista').value : $('c-artista').value).trim();
+      const titulo = (isAlbum ? $('a-titulo').value : $('c-gira').value).trim();
+      if (!artista && !titulo) { showToast('Escribe artista o título/gira primero'); return; }
+
+      selectedCandidate = null;
+      $('btn-confirm-cover').disabled = true;
+      $('cover-search-status').textContent = `Buscando para "${artista} ${titulo}"…`;
+      $('cover-results-grid').innerHTML = '';
+      openModal('modal-cover-confirm');
+
+      const candidates = [];
+      try {
+        const j = await fetchJsonWithJsonpFallback(`https://itunes.apple.com/search?term=${encodeURIComponent(`${artista} ${titulo}`.trim())}&entity=album&limit=10`);
+        if (j && Array.isArray(j.results)) {
+          for (const it of j.results) {
+            if (it.artworkUrl100) {
+              candidates.push({
+                url: it.artworkUrl100.replace('100x100bb', '600x600bb'),
+                title: it.collectionName || titulo,
+                year: it.releaseDate ? it.releaseDate.slice(0, 4) : '',
+                genre: it.primaryGenreName || '',
+                collectionId: String(it.collectionId || ''),
+                mbid: ''
               });
             }
           }
         }
-      } catch (e) {
-        console.warn('iTunes search warning:', e);
-      }
+      } catch (e) {}
 
-      // Fuente 2 (respaldo complementario): MusicBrainz + Cover Art Archive si hubo pocos resultados
-      if (results.length < 4) {
+      if (candidates.length < 2) {
         try {
-          const mbQuery = `release:"${titulo}" AND artist:"${artista}"`;
-          const mbUrl = `https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(mbQuery)}&fmt=json&limit=4`;
-          const mbResp = await fetch(mbUrl);
-          const mbJson = await mbResp.json();
-          if (mbJson && Array.isArray(mbJson.releases)) {
-            for (const rel of mbJson.releases) {
-              const caa = `https://coverartarchive.org/release/${rel.id}/front-500`;
-              results.push({
-                coverUrl: caa,
-                thumbUrl: caa,
+          const mbR = await fetch(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(`release:"${titulo}" AND artist:"${artista}"`)}&fmt=json&limit=4`);
+          const mbJ = await mbR.json();
+          if (mbJ && Array.isArray(mbJ.releases)) {
+            for (const rel of mbJ.releases) {
+              candidates.push({
+                url: `https://coverartarchive.org/release/${rel.id}/front-500`,
                 title: rel.title || titulo,
-                artist: (rel['artist-credit'] && rel['artist-credit'][0] && rel['artist-credit'][0].name) || artista,
                 year: rel.date ? rel.date.slice(0, 4) : '',
-                genre: ''
+                genre: '',
+                collectionId: '',
+                mbid: rel.id || ''
               });
             }
           }
         } catch (e) {}
       }
 
-      return results;
-    }
-
-    $('btn-search-cover').addEventListener('click', async () => {
-      const titulo = $('inp-titulo').value.trim();
-      const artista = $('inp-artista').value.trim();
-      if (!titulo && !artista) {
-        showToast('Escribe primero el título o el artista para buscar la portada');
-        $('inp-titulo').focus();
-        return;
+      if (!candidates.length) {
+        candidates.push(
+          { url: makeArt((artista || 'LIVE').slice(0, 7).toUpperCase(), 'GOLD', '#92400e', '#18181b'), title: titulo || 'Edición', year: '', genre: '', collectionId: '', mbid: '' },
+          { url: makeArt((artista || 'LIVE').slice(0, 7).toUpperCase(), 'SILVER', '#475569', '#09090b'), title: titulo || 'Edición', year: '', genre: '', collectionId: '', mbid: '' }
+        );
       }
 
-      state.selectedOnlineCover = null;
-      $('btn-confirm-cover').disabled = true;
-      $('cover-results-grid').innerHTML = '';
-      $('cover-search-status').textContent = `Buscando portadas para "${artista} - ${titulo}"…`;
-      openModal('modal-cover-confirm');
-
-      const found = await searchCoversOnline(titulo, artista);
-      if (found.length === 0) {
-        $('cover-search-status').textContent = 'No se encontraron portadas para esa búsqueda. Prueba ajustando el nombre o sube una foto.';
-        return;
-      }
-
-      $('cover-search-status').textContent = 'Toca la portada que corresponda a tu edición y pulsa confirmar:';
-      $('cover-results-grid').innerHTML = found.map((c, idx) => `
-        <div class="cover-option" data-idx="${idx}">
-          <img src="${escapeHtml(c.thumbUrl)}" alt="${escapeHtml(c.title)}" referrerpolicy="no-referrer"
-               onerror="this.closest('.cover-option').style.display='none';" />
-          <div class="cover-option-caption">
-            <strong>${escapeHtml(c.title)}</strong>
-            <span>${escapeHtml(c.artist)} ${c.year ? '· ' + escapeHtml(c.year) : ''}</span>
-          </div>
+      $('cover-search-status').textContent = isAlbum
+        ? 'Confirma la portada (se cargará el tracklist automáticamente):'
+        : 'Confirma la imagen para el boleto:';
+      $('cover-results-grid').innerHTML = candidates.map((c, idx) => `
+        <div data-idx="${idx}" class="cover-opt cursor-pointer rounded-xl border-2 border-[var(--border)] overflow-hidden bg-[var(--surface-alt)]">
+          <img src="${escapeHtml(c.url)}" referrerpolicy="no-referrer" onerror="this.closest('.cover-opt').style.display='none';" class="w-full aspect-square object-cover" />
+          <div class="p-1.5 text-[11px] truncate font-semibold">${escapeHtml(c.title)} ${c.year ? `· ${escapeHtml(c.year)}` : ''}</div>
         </div>
       `).join('');
 
-      $('cover-results-grid').querySelectorAll('.cover-option').forEach((card) => {
-        card.addEventListener('click', () => {
-          $('cover-results-grid').querySelectorAll('.cover-option').forEach((el) => el.classList.remove('selected'));
-          card.classList.add('selected');
-          state.selectedOnlineCover = found[Number(card.dataset.idx)];
+      $('cover-results-grid').querySelectorAll('.cover-opt').forEach((el) => {
+        el.onclick = () => {
+          $('cover-results-grid').querySelectorAll('.cover-opt').forEach((x) => x.classList.remove('border-[var(--accent)]'));
+          el.classList.add('border-[var(--accent)]');
+          selectedCandidate = candidates[Number(el.dataset.idx)];
           $('btn-confirm-cover').disabled = false;
-        });
+        };
       });
-    });
+    }
 
-    $('btn-confirm-cover').addEventListener('click', () => {
-      const chosen = state.selectedOnlineCover;
-      if (!chosen) return;
-
-      state.pendingBase64 = null;
-      state.pendingMime = null;
-      $('inp-portada-url').value = chosen.coverUrl;
-      updateCoverPreview(chosen.coverUrl);
-
-      // Si el usuario aún no había llenado año o género, sugerirlos suavemente sin sobrescribir lo ya escrito
-      if (!$('inp-anio').value && chosen.year) $('inp-anio').value = chosen.year;
-      if (!$('inp-genero').value && chosen.genre) $('inp-genero').value = chosen.genre;
-
-      closeModal('modal-cover-confirm');
-      showToast('Portada confirmada');
-    });
-
-    /* ================= SUBIDA DE FOTO DESDE CELULAR ================= */
-    function updateCoverPreview(src) {
-      if (src) {
-        $('form-cover-preview').innerHTML = `<img src="${escapeHtml(src)}" referrerpolicy="no-referrer" alt="Vista previa" />`;
-        $('btn-clear-cover').style.display = 'inline-block';
+    async function confirmCoverSelection() {
+      if (!selectedCandidate) return;
+      if (coverSearchMode === 'album') {
+        albumPendingImg = selectedCandidate.url;
+        $('a-portada').value = albumPendingImg;
+        $('a-collection-id').value = selectedCandidate.collectionId || '';
+        $('a-mbid').value = selectedCandidate.mbid || '';
+        if (!$('a-anio').value && selectedCandidate.year) $('a-anio').value = selectedCandidate.year;
+        if (!$('a-genero').value && selectedCandidate.genre) $('a-genero').value = selectedCandidate.genre;
+        $('album-img-preview').innerHTML = `<img src="${escapeHtml(albumPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />`;
+        closeModal('modal-cover-confirm');
+        showToast('Portada confirmada · Cargando tracklist…');
+        await fetchTracklistAuto(false);
       } else {
-        $('form-cover-preview').innerHTML = '💿';
-        $('btn-clear-cover').style.display = 'none';
+        concertPendingImg = selectedCandidate.url;
+        $('c-img-url').value = concertPendingImg;
+        $('concert-img-preview').innerHTML = `<img src="${escapeHtml(concertPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />`;
+        closeModal('modal-cover-confirm');
+        showToast('Imagen confirmada');
       }
     }
 
-    $('btn-clear-cover').addEventListener('click', () => {
-      state.pendingBase64 = null;
-      state.pendingMime = null;
-      $('inp-portada-url').value = '';
-      $('inp-file').value = '';
-      updateCoverPreview('');
-    });
-
-    $('inp-file').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
+    function handleAlbumFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxDim = 800;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-            else { w = Math.round((w * maxDim) / h); h = maxDim; }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
-
-          state.pendingBase64 = dataUrl;
-          state.pendingMime = 'image/jpeg';
-          $('inp-portada-url').value = '';
-          updateCoverPreview(dataUrl);
-        };
-        img.src = ev.target.result;
+        albumPendingImg = ev.target.result;
+        $('a-portada').value = albumPendingImg;
+        $('album-img-preview').innerHTML = `<img src="${escapeHtml(albumPendingImg)}" class="w-full h-full object-cover" />`;
       };
-      reader.readAsDataURL(file);
-    });
-
-    /* ================= CREAR Y EDITAR ÁLBUM ================= */
-    function openAlbumForm(album = null) {
-      if (!ensureLoggedIn()) return;
-
-      state.pendingBase64 = null;
-      state.pendingMime = null;
-      $('inp-file').value = '';
-
-      if (album) {
-        $('form-modal-title').textContent = 'Editar ítem';
-        $('inp-id').value = album.ID;
-        $('inp-formato').value = album.Formato || 'CD';
-        $('inp-estado').value = album.Estado_Fisico || 'Bueno';
-        $('inp-titulo').value = album.Titulo || '';
-        $('inp-artista').value = album.Artista || '';
-        $('inp-anio').value = album['Año'] || '';
-        $('inp-genero').value = album.Genero || '';
-        $('inp-edicion').value = album.Edicion || '';
-        $('inp-notas').value = album.Notas || '';
-        $('inp-portada-url').value = album.Portada_URL || '';
-        updateCoverPreview(album.Portada_URL || '');
-      } else {
-        $('form-modal-title').textContent = 'Nuevo ítem en el acervo';
-        $('album-form').reset();
-        $('inp-id').value = '';
-        $('inp-portada-url').value = '';
-        updateCoverPreview('');
-      }
-
-      openModal('modal-form');
+      reader.readAsDataURL(f);
     }
 
-    $('btn-open-add').addEventListener('click', () => openAlbumForm(null));
-
-    $('album-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!ensureLoggedIn()) return;
-
-      const btn = $('btn-save-album');
-      const isEdit = Boolean($('inp-id').value);
-      btn.disabled = true;
-      btn.textContent = 'Guardando…';
-
-      const item = {
-        ID: $('inp-id').value,
-        Formato: $('inp-formato').value,
-        Portada_URL: $('inp-portada-url').value,
-        Titulo: $('inp-titulo').value.trim(),
-        Artista: $('inp-artista').value.trim(),
-        'Año': $('inp-anio').value.trim(),
-        Genero: $('inp-genero').value.trim(),
-        Edicion: $('inp-edicion').value.trim(),
-        Estado_Fisico: $('inp-estado').value,
-        Notas: $('inp-notas').value.trim()
+    function handleConcertFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        concertPendingImg = ev.target.result;
+        $('c-img-url').value = concertPendingImg;
+        $('concert-img-preview').innerHTML = `<img src="${escapeHtml(concertPendingImg)}" class="w-full h-full object-cover" />`;
       };
+      reader.readAsDataURL(f);
+    }
 
-      try {
-        const res = await postToDrive({
-          action: isEdit ? 'updateAlbum' : 'addAlbum',
-          item: item,
-          portadaBase64: state.pendingBase64,
-          portadaMimeType: state.pendingMime
-        });
-
-        if (isEdit) {
-          const idx = state.catalogo.findIndex((a) => a.ID === item.ID);
-          if (idx > -1) state.catalogo[idx] = res.item;
-        } else {
-          state.catalogo.push(res.item);
-        }
-
-        populateDynamicSelects();
-        renderAll();
-        closeModal('modal-form');
-        showToast(isEdit ? 'Álbum actualizado' : 'Álbum guardado en Google Drive');
-      } catch (err) {
-        showToast(err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Guardar en Drive';
+    function saveConcert(e) {
+      e.preventDefault();
+      const id = $('c-id').value;
+      const artista = $('c-artista').value.trim();
+      const gira = $('c-gira').value.trim();
+      const record = {
+        id: id || ('CON-' + Date.now()),
+        artista,
+        gira,
+        venue: $('c-venue').value.trim(),
+        fecha: $('c-fecha').value,
+        hora: $('c-hora').value,
+        acabado: $('c-acabado').value,
+        imagen: $('c-img-url').value || concertPendingImg || makeArt(artista.slice(0, 7).toUpperCase(), gira.slice(0, 10).toUpperCase(), '#78350f', '#18181b'),
+        setlist: [...draftSetlist]
+      };
+      if (id) {
+        const idx = state.concerts.findIndex((x) => x.id === id);
+        if (idx > -1) state.concerts[idx] = record;
+      } else {
+        state.concerts.unshift(record);
       }
-    });
+      saveState();
+      closeModal('modal-concert-form');
+      switchTab('conciertos');
+      renderConcerts();
+      showToast(id ? 'Boleto actualizado' : 'Boleto guardado');
+    }
 
-    /* ================= DETALLE Y REGISTRO DE ESCUCHA ================= */
-    function openAlbumDetail(albumId) {
-      const album = state.catalogo.find((a) => a.ID === albumId);
-      if (!album) return;
-      state.activeAlbumId = albumId;
+    /* ==================== HUB / PERFIL UNIFICADO POR ARTISTA ==================== */
+    function openArtistHub(encodedArtist) {
+      const artist = decodeURIComponent(encodedArtist);
+      const albums = state.albums.filter((a) => a.artista.toLowerCase() === artist.toLowerCase());
+      const listens = state.listens.filter((l) => l.artista.toLowerCase() === artist.toLowerCase()).slice().reverse();
+      const concerts = state.concerts.filter((c) => c.artista.toLowerCase() === artist.toLowerCase());
 
-      const albumListens = state.escuchas
-        .filter((e) => e.ID_Album === albumId)
-        .reverse();
-
-      $('detail-header-format').textContent = `${album.Formato || 'CD'} · Ficha del acervo`;
-
-      const icon = album.Formato === 'Vinilo' ? '⚫' : (album.Formato === 'DVD' ? '📀' : '💿');
-      const coverHtml = album.Portada_URL
-        ? `<img src="${escapeHtml(album.Portada_URL)}" referrerpolicy="no-referrer" alt="${escapeHtml(album.Titulo)}" />`
-        : icon;
-
-      $('detail-content').innerHTML = `
-        <div class="detail-top">
-          <div class="detail-cover">${coverHtml}</div>
-          <div class="detail-main">
-            <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">${escapeHtml(album.Formato || 'CD')}</div>
-            <div class="detail-title">${escapeHtml(album.Titulo)}</div>
-            <div class="detail-artist" id="detail-filter-artist" title="Ver todos los álbumes de este artista">
-              ${escapeHtml(album.Artista)} →
-            </div>
-            <div style="margin-top:8px;font-size:0.8rem;" class="cond-dot">
-              <span class="dot dot-${escapeHtml(album.Estado_Fisico || 'Bueno')}"></span>
-              Estado: ${escapeHtml(album.Estado_Fisico || 'Bueno')}
-            </div>
-          </div>
-        </div>
-
-        <div class="detail-specs">
+      $('artist-hub-body').innerHTML = `
+        <div class="flex items-start justify-between gap-3">
           <div>
-            <div class="spec-label">Año</div>
-            <div class="spec-val">${escapeHtml(album['Año'] || '—')}</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">Perfil unificado · Todo en uno</div>
+            <h3 class="text-xl font-extrabold m-0 mt-0.5">${escapeHtml(artist)}</h3>
+            <div class="text-xs text-[var(--text-muted)] mt-1">${albums.length} discos · ${listens.length} escuchas · ${concerts.length} conciertos</div>
           </div>
-          <div>
-            <div class="spec-label">Género</div>
-            <div class="spec-val">${escapeHtml(album.Genero || '—')}</div>
-          </div>
-          <div style="grid-column:span 2;">
-            <div class="spec-label">Edición</div>
-            <div class="spec-val">${escapeHtml(album.Edicion || 'Estándar / Sin especificar')}</div>
-          </div>
-          <div style="grid-column:span 2;">
-            <div class="spec-label">Registrado por</div>
-            <div class="spec-val" style="font-weight:400;font-size:0.78rem;">
-              ${escapeHtml(album.Registrado_Por || '—')}
-            </div>
-          </div>
+          <button onclick="closeModal('modal-artist-hub')" class="icon-btn">✕</button>
         </div>
 
-        ${album.Notas ? `<div class="detail-notes">${escapeHtml(album.Notas)}</div>` : ''}
-
-        <!-- Registrar escucha -->
-        <div style="background:var(--surface-alt);border:1px solid var(--border);padding:12px;border-radius:13px;margin-bottom:16px;">
-          <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;">🎧 Registrar nueva escucha</div>
-          <div style="display:flex;gap:8px;">
-            <input type="text" id="inp-listen-comment" placeholder="Comentario opcional (ej. Con amigos, pista favorita…)"
-                   style="flex:1;padding:9px 11px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:0.84rem;" />
-            <button class="btn btn-primary" id="btn-add-listen" style="white-space:nowrap;">Escuchado</button>
-          </div>
-        </div>
-
-        <!-- Historial de escuchas de este álbum -->
-        <div style="margin-bottom:16px;">
-          <div style="font-weight:700;font-size:0.86rem;margin-bottom:8px;">
-            Historial de este álbum (${albumListens.length})
-          </div>
-          ${albumListens.length === 0
-            ? `<div style="font-size:0.8rem;color:var(--text-muted);">Aún no se han registrado escuchas para este disco.</div>`
-            : `<div style="display:flex;flex-direction:column;gap:7px;max-height:180px;overflow-y:auto;">
-                ${albumListens.map((l) => `
-                  <div style="background:var(--surface-alt);padding:8px 11px;border-radius:9px;font-size:0.79rem;">
-                    <div><strong>${escapeHtml(l.Usuario_Nombre || l.Usuario_Email)}</strong> · <span style="color:var(--text-muted);">${escapeHtml(formatDate(l.Fecha_Hora))}</span></div>
-                    ${l.Comentario ? `<div style="margin-top:3px;">“${escapeHtml(l.Comentario)}”</div>` : ''}
+        <div class="space-y-2">
+          <div class="text-xs font-bold">💿 Discos en el catálogo</div>
+          ${albums.length ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${albums.map((a) => `
+                <button type="button" onclick="closeModal('modal-artist-hub'); openAlbumDetail('${escapeHtml(a.id)}')" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center gap-2.5 text-left">
+                  <img src="${escapeHtml(a.portada)}" referrerpolicy="no-referrer" class="w-11 h-11 rounded-lg object-cover shrink-0" />
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold truncate">${escapeHtml(a.titulo)}</div>
+                    <div class="text-[10px] text-[var(--text-muted)]">${escapeHtml(a.formato)} · ${escapeHtml(a.anio || '—')} · ${(a.tracklist || []).length} pistas</div>
                   </div>
-                `).join('')}
-              </div>`
-          }
+                </button>
+              `).join('')}
+            </div>
+          ` : '<div class="text-xs text-[var(--text-muted)]">Sin discos registrados.</div>'}
         </div>
 
-        <div style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border);">
-          <button class="btn btn-secondary" id="btn-edit-album" style="flex:1;">✏️ Editar</button>
-          <button class="btn btn-danger" id="btn-delete-album">🗑️ Eliminar</button>
+        <div class="space-y-2">
+          <div class="text-xs font-bold">🎟️ Conciertos registrados</div>
+          ${concerts.length ? concerts.map((c) => `
+            <button type="button" onclick="closeModal('modal-artist-hub'); openConcertBack('${escapeHtml(c.id)}')" class="w-full p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center justify-between text-left">
+              <div>
+                <div class="text-xs font-bold">${escapeHtml(c.gira)}</div>
+                <div class="text-[11px] text-[var(--text-muted)]">${escapeHtml(c.venue || '—')} · ${escapeHtml(c.fecha || '—')} · ${(c.setlist || []).length} temas</div>
+              </div>
+              <span class="text-xs text-[var(--accent)] font-bold">Ver boleto →</span>
+            </button>
+          `).join('') : '<div class="text-xs text-[var(--text-muted)]">Sin conciertos registrados.</div>'}
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold">🎧 Historial de escuchas</div>
+          ${listens.length ? listens.map((l) => `
+            <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-xs">
+              <strong>${escapeHtml(l.titulo)}</strong> · <span class="text-[var(--text-muted)]">${escapeHtml(l.usuario)} · ${escapeHtml(l.fecha)}</span>
+              ${l.comentario ? `<div class="mt-0.5 text-[var(--text-muted)]">“${escapeHtml(l.comentario)}”</div>` : ''}
+            </div>
+          `).join('') : '<div class="text-xs text-[var(--text-muted)]">Sin escuchas registradas.</div>'}
         </div>
       `;
-
-      $('detail-filter-artist').onclick = () => {
-        closeModal('modal-detail');
-        state.filters.artista = album.Artista;
-        $('f-artista').value = album.Artista;
-        switchTab('catalogo');
-        renderCatalog();
-        showToast('Mostrando álbumes de ' + album.Artista);
-      };
-
-      $('btn-edit-album').onclick = () => {
-        closeModal('modal-detail');
-        openAlbumForm(album);
-      };
-
-      $('btn-delete-album').onclick = async () => {
-        if (!ensureLoggedIn()) return;
-        if (!confirm(`¿Eliminar "${album.Titulo}" del catálogo en Google Drive?`)) return;
-        const btn = $('btn-delete-album');
-        btn.disabled = true;
-        btn.textContent = 'Eliminando…';
-        try {
-          await postToDrive({ action: 'deleteAlbum', id: album.ID });
-          state.catalogo = state.catalogo.filter((a) => a.ID !== album.ID);
-          populateDynamicSelects();
-          renderAll();
-          closeModal('modal-detail');
-          showToast('Ítem eliminado');
-        } catch (err) {
-          showToast(err.message);
-          btn.disabled = false;
-          btn.textContent = '🗑️ Eliminar';
-        }
-      };
-
-      $('btn-add-listen').onclick = async () => {
-        if (!ensureLoggedIn()) return;
-        const btn = $('btn-add-listen');
-        const comment = $('inp-listen-comment').value.trim();
-        btn.disabled = true;
-        btn.textContent = '…';
-        try {
-          const res = await postToDrive({
-            action: 'addListen',
-            listen: {
-              ID_Album: album.ID,
-              Titulo_Album: album.Titulo,
-              Artista: album.Artista,
-              Comentario: comment
-            }
-          });
-          state.escuchas.push(res.listen);
-          populateDynamicSelects();
-          renderAll();
-          openAlbumDetail(album.ID);
-          showToast('¡Escucha registrada!');
-        } catch (err) {
-          showToast(err.message);
-          btn.disabled = false;
-          btn.textContent = 'Escuchado';
-        }
-      };
-
-      openModal('modal-detail');
+      openModal('modal-artist-hub');
     }
 
-    /* ================= ARRANQUE Y SERVICE WORKER ================= */
-    (function init() {
-      loadSavedUser();
+    $('btn-theme').onclick = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    $('btn-reset-demo').onclick = () => {
+      state = createSeedData();
+      saveState();
+      initUi();
+    syncFromSheets(true);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+      showToast('Datos de ejemplo restaurados');
+    };
+    $('btn-user').onclick = () => {
+      $('user-list').innerHTML = state.users.map((u, i) => `
+        <button type="button" onclick="state.activeUserIdx=${i}; saveState(); updateUserChip(); closeModal('modal-user'); showToast('Usuario: ${escapeHtml(u.name)}');" class="w-full p-3 rounded-xl border text-left ${i === state.activeUserIdx ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border)]'}">
+          <div class="text-xs font-bold">${escapeHtml(u.name)}</div>
+          <div class="text-[11px] text-[var(--text-muted)]">${escapeHtml(u.email)}</div>
+        </button>
+      `).join('');
+      openModal('modal-user');
+    };
+
+    function initUi() {
+      applyTheme(state.theme || 'dark');
+      updateUserChip();
+      switchTab(state.activeTab || 'catalogo');
+      renderCatalog();
+      renderListens();
+      renderConcerts();
+    }
+
+    initUi();
+    syncFromSheets(true);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+
+    /* ================= RECONEXIÓN CON GOOGLE SHEETS / APPS SCRIPT ================= */
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzAuPvowo7-mJkifCoyQx2YS9R0PoBh2rzrlgzRURqcwGwRBPzuUl9VcWBsOm1hZFykdw/exec';
+    const GOOGLE_CLIENT_ID = '154601747050-ngmeuit6fdsl4sd8ubhvnm918bs9c2ui.apps.googleusercontent.com';
+
+    async function syncFromSheets(silent = false) {
       try {
-        const cached = JSON.parse(localStorage.getItem('abejos_cache') || 'null');
-        if (cached) {
-          state.catalogo = cached.catalogo || [];
-          state.escuchas = cached.escuchas || [];
-          populateDynamicSelects();
-          renderAll();
+        const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now());
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        if (Array.isArray(data.catalogo) && data.catalogo.length) {
+          const mapExisting = Object.fromEntries((state.albums || []).map((a) => [a.id, a]));
+          state.albums = data.catalogo.map((row) => {
+            const prev = mapExisting[row.ID] || {};
+            return {
+              id: row.ID || ('ALB-' + Math.random().toString(36).slice(2, 8)),
+              formato: row.Formato || 'CD',
+              titulo: row.Titulo || '',
+              artista: row.Artista || '',
+              anio: row['Año'] || row.Anio || '',
+              edicion: row.Edicion || 'Estándar',
+              genero: row.Genero || '',
+              estado: row.Estado_Fisico || 'Bueno',
+              notas: row.Notas || '',
+              collectionId: prev.collectionId || '',
+              mbid: prev.mbid || '',
+              portada: row.Portada_URL || prev.portada || '',
+              tracklist: Array.isArray(prev.tracklist) ? prev.tracklist : []
+            };
+          });
         }
-      } catch (e) {}
 
-      syncFromDrive(true);
+        if (Array.isArray(data.escuchas) && data.escuchas.length) {
+          state.listens = data.escuchas.map((row) => ({
+            id: row.ID_Escucha || ('LIS-' + Math.random().toString(36).slice(2, 8)),
+            albumId: row.ID_Album || '',
+            titulo: row.Titulo_Album || '',
+            artista: row.Artista || '',
+            usuario: row.Usuario_Nombre || row.Usuario_Email || 'Usuario',
+            fecha: row.Fecha_Hora || '',
+            comentario: row.Comentario || ''
+          }));
+        }
 
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        saveState();
+        renderCatalog();
+        renderListens();
+        if (!silent) showToast('Sincronizado con Google Sheets');
+      } catch (err) {
+        console.warn('Sheets sync fallback:', err);
+      }
+    }
+
+    async function pushToSheets(payload) {
+      const u = (state.users && state.users[state.activeUserIdx]) || { name: 'Joe Galbe', email: 'joe@fonotecapp.local' };
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({}, payload, {
+            userEmail: u.email,
+            userName: u.name
+          }))
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          await syncFromSheets(true);
+        }
+      } catch (err) {
+        console.warn('Sheets push fallback:', err);
+      }
+    }
+
+    const _origSaveAlbum = saveAlbum;
+    saveAlbum = function(e) {
+      _origSaveAlbum(e);
+      const isEdit = Boolean($('a-id').value);
+      const latest = state.albums[0];
+      const edited = state.albums.find((x) => x.id === $('a-id').value);
+      const itemObj = isEdit && edited ? edited : latest;
+      if (itemObj) {
+        pushToSheets({
+          action: isEdit ? 'updateAlbum' : 'addAlbum',
+          item: {
+            ID: itemObj.id,
+            Formato: itemObj.formato,
+            Portada_URL: itemObj.portada,
+            Titulo: itemObj.titulo,
+            Artista: itemObj.artista,
+            'Año': itemObj.anio,
+            Edicion: itemObj.edicion,
+            Genero: itemObj.genero,
+            Estado_Fisico: itemObj.estado,
+            Notas: itemObj.notas
+          }
         });
       }
-    })();
+    };
+
+    const _origSaveQuickListen = saveQuickListen;
+    saveQuickListen = function(e) {
+      _origSaveQuickListen(e);
+      const last = state.listens[state.listens.length - 1];
+      if (last) {
+        pushToSheets({
+          action: 'addListen',
+          listen: {
+            ID_Album: last.albumId,
+            Titulo_Album: last.titulo,
+            Artista: last.artista,
+            Comentario: last.comentario
+          }
+        });
+      }
+    };
+
+    const _origAddListen = addListen;
+    addListen = function(e, albumId) {
+      _origAddListen(e, albumId);
+      const last = state.listens[state.listens.length - 1];
+      if (last) {
+        pushToSheets({
+          action: 'addListen',
+          listen: {
+            ID_Album: last.albumId,
+            Titulo_Album: last.titulo,
+            Artista: last.artista,
+            Comentario: last.comentario
+          }
+        });
+      }
+    };
+
+    const _origDeleteAlbum = deleteAlbum;
+    deleteAlbum = function(albumId) {
+      _origDeleteAlbum(albumId);
+      pushToSheets({ action: 'deleteAlbum', id: albumId });
+    };
+
   </script>
 </body>
 </html>
