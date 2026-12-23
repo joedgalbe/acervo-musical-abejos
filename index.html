@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -370,7 +371,7 @@
       </div>
       <div class="min-w-0">
         <div class="text-sm sm:text-base font-bold tracking-tight truncate">FonotecApp</div>
-        <div class="text-[11px] text-[var(--text-muted)] truncate">Test interactivo · Tracklist automático</div>
+        <div class="text-[11px] text-[var(--text-muted)] truncate" id="sync-status">Musicoteca · Tracklist automático</div>
       </div>
     </div>
 
@@ -753,14 +754,14 @@
     <div id="artist-hub-body" class="modal-sheet space-y-4"></div>
   </div>
 
-  <!-- MODAL CAMBIO DE USUARIO -->
+  <!-- MODAL CUENTA GOOGLE -->
   <div id="modal-user" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-user')">
-    <div class="modal-sheet space-y-2.5">
+    <div class="modal-sheet space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold m-0">Usuario activo</h3>
+        <h3 class="text-base font-bold m-0">Cuenta de Google</h3>
         <button onclick="closeModal('modal-user')" class="icon-btn">✕</button>
       </div>
-      <div id="user-list" class="space-y-2"></div>
+      <div id="google-account-body" class="space-y-3"></div>
     </div>
   </div>
 
@@ -792,11 +793,7 @@
       return {
         theme: 'dark',
         activeTab: 'catalogo',
-        activeUserIdx: 0,
-        users: [
-          { name: 'Joe Galbe', email: 'joe@fonotecapp.local' },
-          { name: 'Sofía Abejos', email: 'sofia@fonotecapp.local' }
-        ],
+        googleUser: null,
         filters: { formato: '', artista: '', genero: '', anio: '', edicion: '', estado: '', orden: 'recientes', listenUser: '', finish: '' },
         albums: [
           {
@@ -980,10 +977,57 @@
       saveState();
     }
 
+    function decodeJwtPayload(token) {
+      try {
+        const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(atob(b64).split('').map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getActiveUser() {
+      if (state.googleUser && state.googleUser.email) {
+        return {
+          name: state.googleUser.name || state.googleUser.email.split('@')[0],
+          email: state.googleUser.email,
+          picture: state.googleUser.picture || '',
+          idToken: state.googleUser.idToken || ''
+        };
+      }
+      return { name: 'Acceder', email: '', picture: '', idToken: '' };
+    }
+
     function updateUserChip() {
-      const u = state.users[state.activeUserIdx] || state.users[0];
-      $('user-avatar').textContent = u.name[0].toUpperCase();
-      $('user-name').textContent = u.name.split(' ')[0];
+      const u = getActiveUser();
+      if (u.email) {
+        $('user-avatar').textContent = u.name[0].toUpperCase();
+        $('user-name').textContent = u.name.split(' ')[0];
+        $('btn-user').title = `${u.name} (${u.email})`;
+      } else {
+        $('user-avatar').textContent = '?';
+        $('user-name').textContent = 'Acceder';
+        $('btn-user').title = 'Iniciar sesión con Google';
+      }
+    }
+
+    function handleGoogleCredential(response) {
+      const payload = decodeJwtPayload(response.credential);
+      if (!payload || !payload.email) {
+        showToast('No se pudo verificar la cuenta de Google');
+        return;
+      }
+      state.googleUser = {
+        name: payload.name || payload.given_name || payload.email.split('@')[0],
+        email: payload.email,
+        picture: payload.picture || '',
+        idToken: response.credential
+      };
+      saveState();
+      updateUserChip();
+      closeModal('modal-user');
+      showToast('Sesión iniciada: ' + state.googleUser.name);
     }
 
     function switchTab(tab) {
@@ -1399,7 +1443,7 @@
     function addListen(e, albumId) {
       e.preventDefault();
       const a = state.albums.find((x) => x.id === albumId);
-      const u = state.users[state.activeUserIdx];
+      const u = getActiveUser();
       state.listens.push({
         id: 'LIS-' + Date.now(),
         albumId,
@@ -1421,7 +1465,7 @@
       const albumId = $('ql-album').value;
       const a = state.albums.find((x) => x.id === albumId);
       if (!a) return;
-      const u = state.users[state.activeUserIdx];
+      const u = getActiveUser();
       state.listens.push({
         id: 'LIS-' + Date.now(),
         albumId,
@@ -1523,6 +1567,7 @@
         </div>
         <div class="flex gap-2">
           <button type="button" onclick="closeModal('modal-concert-back'); openConcertForm(state.concerts.find(x=>x.id==='${c.id}'))" class="flex-1 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">✏️ Editar boleto y setlist</button>
+          <button type="button" onclick="deleteConcert('${escapeHtml(c.id)}')" class="px-4 py-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs font-bold">🗑️ Eliminar</button>
         </div>
       `;
       openModal('modal-concert-back');
@@ -1851,6 +1896,19 @@
       reader.readAsDataURL(f);
     }
 
+    function deleteConcert(concertId) {
+      const target = state.concerts.find((x) => x.id === concertId);
+      if (!target) return;
+      state.concerts = state.concerts.filter((x) => x.id !== concertId);
+      saveState();
+      closeModal('modal-concert-back');
+      renderConcerts();
+      showToast('Boleto eliminado');
+      if (typeof pushToSheets === 'function') {
+        pushToSheets({ action: 'deleteConcert', sheet: 'Conciertos', id: concertId });
+      }
+    }
+
     function saveConcert(e) {
       e.preventDefault();
       const id = $('c-id').value;
@@ -1954,12 +2012,45 @@
       showToast('Datos de ejemplo restaurados');
     };
     $('btn-user').onclick = () => {
-      $('user-list').innerHTML = state.users.map((u, i) => `
-        <button type="button" onclick="state.activeUserIdx=${i}; saveState(); updateUserChip(); closeModal('modal-user'); showToast('Usuario: ${escapeHtml(u.name)}');" class="w-full p-3 rounded-xl border text-left ${i === state.activeUserIdx ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border)]'}">
-          <div class="text-xs font-bold">${escapeHtml(u.name)}</div>
-          <div class="text-[11px] text-[var(--text-muted)]">${escapeHtml(u.email)}</div>
-        </button>
-      `).join('');
+      const u = getActiveUser();
+      const box = $('google-account-body');
+      if (u.email) {
+        box.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)]">
+            <div class="text-sm font-bold">${escapeHtml(u.name)}</div>
+            <div class="text-xs text-[var(--text-muted)]">${escapeHtml(u.email)}</div>
+          </div>
+          <button type="button" id="btn-google-logout" class="w-full py-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs font-bold">Cerrar sesión de Google</button>
+        `;
+        $('btn-google-logout').onclick = () => {
+          state.googleUser = null;
+          saveState();
+          updateUserChip();
+          closeModal('modal-user');
+          showToast('Sesión cerrada');
+        };
+      } else {
+        box.innerHTML = `
+          <p class="text-xs text-[var(--text-muted)] m-0">Inicia sesión con la cuenta de Google autorizada para sincronizar tu acervo.</p>
+          <div id="gsi-signin-btn" class="flex justify-center min-h-[44px]"></div>
+        `;
+        if (window.google && google.accounts && google.accounts.id) {
+          google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleGoogleCredential,
+            auto_select: false
+          });
+          google.accounts.id.renderButton($('gsi-signin-btn'), {
+            theme: state.theme === 'dark' ? 'filled_black' : 'outline',
+            size: 'large',
+            shape: 'pill',
+            text: 'signin_with',
+            locale: 'es'
+          });
+        } else {
+          $('gsi-signin-btn').innerHTML = '<span class="text-xs text-[var(--text-muted)]">Cargando acceso de Google…</span>';
+        }
+      }
       openModal('modal-user');
     };
 
@@ -2018,9 +2109,38 @@
           }));
         }
 
+        if (Array.isArray(data.conciertos)) {
+          state.conciertos = data.conciertos.map((row) => {
+            let parsedSetlist = [];
+            if (Array.isArray(row.Setlist)) {
+              parsedSetlist = row.Setlist;
+            } else if (typeof row.Setlist === 'string' && row.Setlist.trim()) {
+              try {
+                const j = JSON.parse(row.Setlist);
+                parsedSetlist = Array.isArray(j) ? j : row.Setlist.split('|').map((s) => s.trim()).filter(Boolean);
+              } catch (e) {
+                parsedSetlist = row.Setlist.split('|').map((s) => s.trim()).filter(Boolean);
+              }
+            }
+            return {
+              id: row.ID_Concierto || row.ID || ('CON-' + Math.random().toString(36).slice(2, 8)),
+              artista: row.Artista || '',
+              gira: row.Gira || '',
+              venue: row.Venue || '',
+              fecha: row.Fecha || '',
+              hora: row.Hora || '21:00',
+              acabado: row.Acabado === 'silver' ? 'silver' : 'gold',
+              imagen: row.Imagen_URL || '',
+              setlist: parsedSetlist
+            };
+          });
+          renderConcerts();
+        }
+
         saveState();
         renderCatalog();
         renderListens();
+        if ($('sync-status')) $('sync-status').textContent = 'Sincronizado con Google Sheets';
         if (!silent) showToast('Sincronizado con Google Sheets');
       } catch (err) {
         console.warn('Sheets sync fallback:', err);
@@ -2028,12 +2148,13 @@
     }
 
     async function pushToSheets(payload) {
-      const u = (state.users && state.users[state.activeUserIdx]) || { name: 'Joe Galbe', email: 'joe@fonotecapp.local' };
+      const u = getActiveUser();
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(Object.assign({}, payload, {
+            idToken: u.idToken,
             userEmail: u.email,
             userName: u.name
           }))
@@ -2102,6 +2223,34 @@
             Titulo_Album: last.titulo,
             Artista: last.artista,
             Comentario: last.comentario
+          }
+        });
+      }
+    };
+
+
+    const _origSaveConcert = saveConcert;
+    saveConcert = function(e) {
+      const idBefore = $('c-id').value;
+      const isEdit = Boolean(idBefore);
+      _origSaveConcert(e);
+      const record = idBefore
+        ? state.concerts.find((x) => x.id === idBefore)
+        : state.concerts[0];
+      if (record && typeof pushToSheets === 'function') {
+        pushToSheets({
+          action: isEdit ? 'updateConcert' : 'addConcert',
+          sheet: 'Conciertos',
+          concert: {
+            ID_Concierto: record.id,
+            Artista: record.artista,
+            Gira: record.gira,
+            Venue: record.venue,
+            Fecha: record.fecha,
+            Hora: record.hora,
+            Acabado: record.acabado,
+            Imagen_URL: record.imagen,
+            Setlist: JSON.stringify(record.setlist || [])
           }
         });
       }
