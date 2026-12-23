@@ -768,6 +768,8 @@
   <div id="toast" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[90] px-4 py-2 rounded-full bg-[var(--text)] text-[var(--bg)] text-xs font-semibold shadow-xl hidden max-w-[90vw] text-center"></div>
 
   <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzAuPvowo7-mJkifCoyQx2YS9R0PoBh2rzrlgzRURqcwGwRBPzuUl9VcWBsOm1hZFykdw/exec';
+    const GOOGLE_CLIENT_ID = '154601747050-ngmeuit6fdsl4sd8ubhvnm918bs9c2ui.apps.googleusercontent.com';
     const STORAGE_KEY = 'fonotecapp_v3_state';
     const FALLBACK_VENUES = [
       'Auditorio Nacional, Ciudad de México, México',
@@ -1943,8 +1945,6 @@
       state = createSeedData();
       saveState();
       initUi();
-    syncFromSheets(true);
-
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -1973,18 +1973,10 @@
     }
 
     initUi();
-    syncFromSheets(true);
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
 
 
     /* ================= RECONEXIÓN CON GOOGLE SHEETS / APPS SCRIPT ================= */
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzAuPvowo7-mJkifCoyQx2YS9R0PoBh2rzrlgzRURqcwGwRBPzuUl9VcWBsOm1hZFykdw/exec';
-    const GOOGLE_CLIENT_ID = '154601747050-ngmeuit6fdsl4sd8ubhvnm918bs9c2ui.apps.googleusercontent.com';
 
     async function syncFromSheets(silent = false) {
       try {
@@ -2121,6 +2113,7 @@
       pushToSheets({ action: 'deleteAlbum', id: albumId });
     };
 
+    if (typeof syncFromSheets === 'function') { syncFromSheets(true); }
   </script>
 </body>
 </html>
