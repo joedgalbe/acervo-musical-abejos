@@ -17,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* ==================== TOKENS DE TEMA ==================== */
     :root[data-theme="light"] {
       --bg: #f7f7f5;
       --surface: #ffffff;
@@ -104,6 +105,7 @@
       color: var(--accent-text);
     }
 
+    /* ==================== BOLETOS: RETÍCULA 3/4 + 1/4 ==================== */
     .ticket-card {
       position: relative;
       display: grid;
@@ -216,6 +218,7 @@
       margin: 12px 0;
     }
 
+    /* Autocompletado */
     .autocomplete-list {
       position: absolute;
       left: 0;
@@ -241,6 +244,7 @@
     .autocomplete-item:last-child { border-bottom: none; }
     .autocomplete-item:hover { background: var(--surface-alt); }
 
+    /* ==================== BARRA INFERIOR + BOTÓN FLOTANTE ==================== */
     .bottom-dock {
       position: fixed;
       bottom: 12px;
@@ -306,6 +310,7 @@
       font-weight: 700;
     }
 
+    /* ==================== MODALES ==================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -361,9 +366,12 @@
   </style>
 </head>
 <body>
+  <!-- Cabecera minimalista -->
   <header>
     <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-9 h-9 rounded-xl bg-[var(--surface)] border border-[var(--accent)] flex items-center justify-center text-lg shrink-0" aria-hidden="true">💿</div>
+      <div class="w-9 h-9 rounded-xl bg-[var(--surface)] border border-[var(--accent)] flex items-center justify-center text-lg shrink-0" aria-hidden="true">
+        💿
+      </div>
       <div class="min-w-0">
         <div class="text-sm sm:text-base font-bold tracking-tight truncate">FonotecApp</div>
         <div class="text-[11px] text-[var(--text-muted)] truncate" id="sync-status">Musicoteca · Tracklist automático</div>
@@ -374,45 +382,88 @@
       <button class="icon-btn" id="btn-reset-demo" title="Restaurar datos de ejemplo">↺</button>
       <button class="icon-btn" id="btn-theme" title="Cambiar tema">☀️</button>
       <button class="icon-btn" id="btn-user" title="Cambiar usuario">
-        <span id="user-avatar" class="w-5 h-5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-extrabold inline-flex items-center justify-center">?</span>
-        <span id="user-name" class="max-w-[76px] truncate">Acceder</span>
+        <span id="user-avatar" class="w-5 h-5 rounded-full bg-[var(--accent)] text-[var(--accent-text)] text-[11px] font-extrabold inline-flex items-center justify-center">J</span>
+        <span id="user-name" class="max-w-[76px] truncate">Joe</span>
       </button>
     </div>
   </header>
 
   <main class="max-w-4xl mx-auto px-4 pt-4 space-y-4">
+    <!-- PESTAÑA 1: CATÁLOGO -->
     <section id="view-catalogo" class="space-y-3">
       <div class="flex gap-2">
         <input id="search-input" type="search" oninput="renderCatalog()" placeholder="Buscar álbum, artista, edición, pista o notas…" class="input-base flex-1" />
         <button id="btn-toggle-filters" onclick="toggleFiltersPanel()" class="icon-btn px-3 shrink-0">Filtros</button>
       </div>
+
       <div class="flex gap-1.5 overflow-x-auto pb-1">
         <button class="pill active" data-fmt="" onclick="setFormatFilter('')">Todos</button>
         <button class="pill" data-fmt="CD" onclick="setFormatFilter('CD')">💿 CD</button>
         <button class="pill" data-fmt="Vinilo" onclick="setFormatFilter('Vinilo')">⚫ Vinilo</button>
         <button class="pill" data-fmt="DVD" onclick="setFormatFilter('DVD')">📀 DVD</button>
       </div>
+
       <div id="filters-panel" class="hidden rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3.5 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Artista</label><select id="f-artista" onchange="renderCatalog()" class="input-base text-xs"></select></div>
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Género</label><select id="f-genero" onchange="renderCatalog()" class="input-base text-xs"></select></div>
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Año</label><select id="f-anio" onchange="renderCatalog()" class="input-base text-xs"></select></div>
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Edición</label><select id="f-edicion" onchange="renderCatalog()" class="input-base text-xs"></select></div>
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Estado físico</label><select id="f-estado" onchange="renderCatalog()" class="input-base text-xs"><option value="">Todos</option><option value="Excelente">Excelente</option><option value="Bueno">Bueno</option><option value="Regular">Regular</option><option value="Malo">Malo</option></select></div>
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Orden</label><select id="f-orden" onchange="renderCatalog()" class="input-base text-xs"><option value="recientes">Recientes</option><option value="artista">Artista (A-Z)</option><option value="titulo">Título (A-Z)</option><option value="anio_desc">Año (nuevo-viejo)</option></select></div>
-        <div class="col-span-2 sm:col-span-3 flex justify-end"><button onclick="clearCatalogFilters()" class="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-semibold hover:bg-[var(--surface-alt)]">Limpiar filtros</button></div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Artista</label>
+          <select id="f-artista" onchange="renderCatalog()" class="input-base text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Género</label>
+          <select id="f-genero" onchange="renderCatalog()" class="input-base text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Año</label>
+          <select id="f-anio" onchange="renderCatalog()" class="input-base text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Edición</label>
+          <select id="f-edicion" onchange="renderCatalog()" class="input-base text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Estado físico</label>
+          <select id="f-estado" onchange="renderCatalog()" class="input-base text-xs">
+            <option value="">Todos</option>
+            <option value="Excelente">Excelente</option>
+            <option value="Bueno">Bueno</option>
+            <option value="Regular">Regular</option>
+            <option value="Malo">Malo</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Orden</label>
+          <select id="f-orden" onchange="renderCatalog()" class="input-base text-xs">
+            <option value="recientes">Recientes</option>
+            <option value="artista">Artista (A-Z)</option>
+            <option value="titulo">Título (A-Z)</option>
+            <option value="anio_desc">Año (nuevo-viejo)</option>
+          </select>
+        </div>
+        <div class="col-span-2 sm:col-span-3 flex justify-end">
+          <button onclick="clearCatalogFilters()" class="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-semibold hover:bg-[var(--surface-alt)]">Limpiar filtros</button>
+        </div>
       </div>
-      <div class="flex items-center justify-between text-xs text-[var(--text-muted)]"><span id="catalog-count">0 ítems</span><span id="listens-count">0 escuchas</span></div>
+
+      <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+        <span id="catalog-count">0 ítems</span>
+        <span id="listens-count">0 escuchas</span>
+      </div>
+
       <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
     </section>
 
+    <!-- PESTAÑA 2: ESCUCHAS -->
     <section id="view-escuchas" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-base font-bold m-0">Bitácora de Escuchas</h2>
-        <select id="f-listen-user" onchange="renderListens()" class="input-base w-auto text-xs"><option value="">Todos los usuarios</option></select>
+        <select id="f-listen-user" onchange="renderListens()" class="input-base w-auto text-xs">
+          <option value="">Todos los usuarios</option>
+        </select>
       </div>
       <div id="listens-container" class="space-y-2.5"></div>
     </section>
 
+    <!-- PESTAÑA 3: CONCIERTOS -->
     <section id="view-conciertos" class="hidden space-y-3">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <h2 class="text-base font-bold m-0">Conciertos</h2>
@@ -426,112 +477,315 @@
     </section>
   </main>
 
+  <!-- Barra inferior: botón "+" elevado POR ENCIMA + 3 pestañas agrupadas -->
   <nav class="bottom-dock" aria-label="Navegación principal">
     <button type="button" class="fab-elevated" id="btn-add" onclick="openCategorySelector()" title="Registrar nuevo ítem">+</button>
     <div class="bottom-tabs-bar">
-      <button type="button" class="nav-btn active" id="nav-catalogo" onclick="switchTab('catalogo')"><span class="text-lg">💿</span><span>Catálogo</span></button>
-      <button type="button" class="nav-btn" id="nav-escuchas" onclick="switchTab('escuchas')"><span class="text-lg">🎧</span><span>Escuchas</span></button>
-      <button type="button" class="nav-btn" id="nav-conciertos" onclick="switchTab('conciertos')"><span class="text-lg">🎟️</span><span>Conciertos</span></button>
+      <button type="button" class="nav-btn active" id="nav-catalogo" onclick="switchTab('catalogo')">
+        <span class="text-lg">💿</span>
+        <span>Catálogo</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-escuchas" onclick="switchTab('escuchas')">
+        <span class="text-lg">🎧</span>
+        <span>Escuchas</span>
+      </button>
+      <button type="button" class="nav-btn" id="nav-conciertos" onclick="switchTab('conciertos')">
+        <span class="text-lg">🎟️</span>
+        <span>Conciertos</span>
+      </button>
     </div>
   </nav>
 
-  <!-- Modales (misma estructura v5-4) -->
+  <!-- MODAL SELECTOR DE CATEGORÍA PARA "+" -->
   <div id="modal-category-picker" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-category-picker')">
     <div class="modal-sheet space-y-3">
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold m-0">¿Qué deseas registrar?</h3><button onclick="closeModal('modal-category-picker')" class="icon-btn">✕</button></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold m-0">¿Qué deseas registrar?</h3>
+        <button onclick="closeModal('modal-category-picker')" class="icon-btn">✕</button>
+      </div>
       <div class="grid grid-cols-1 gap-2.5">
-        <button type="button" onclick="chooseCategory('catalogo')" class="w-full p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center gap-3 text-left hover:border-[var(--accent)]"><span class="text-2xl">💿</span><div><div class="text-sm font-bold">Catálogo (CD / Vinilo / DVD)</div><div class="text-xs text-[var(--text-muted)]">Añade un disco físico con portada, tracklist automático y notas.</div></div></button>
-        <button type="button" onclick="chooseCategory('escucha')" class="w-full p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center gap-3 text-left hover:border-[var(--accent)]"><span class="text-2xl">🎧</span><div><div class="text-sm font-bold">Escucha</div><div class="text-xs text-[var(--text-muted)]">Registra que escuchaste un álbum de tu fonoteca.</div></div></button>
-        <button type="button" onclick="chooseCategory('concierto')" class="w-full p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center gap-3 text-left hover:border-[var(--accent)]"><span class="text-2xl">🎟️</span><div><div class="text-sm font-bold">Concierto</div><div class="text-xs text-[var(--text-muted)]">Crea un boleto con venue autocompletable y setlist.</div></div></button>
+        <button type="button" onclick="chooseCategory('catalogo')" class="w-full p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center gap-3 text-left hover:border-[var(--accent)]">
+          <span class="text-2xl">💿</span>
+          <div>
+            <div class="text-sm font-bold">Catálogo (CD / Vinilo / DVD)</div>
+            <div class="text-xs text-[var(--text-muted)]">Añade un disco físico con portada, tracklist automático y notas.</div>
+          </div>
+        </button>
+        <button type="button" onclick="chooseCategory('escucha')" class="w-full p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center gap-3 text-left hover:border-[var(--accent)]">
+          <span class="text-2xl">🎧</span>
+          <div>
+            <div class="text-sm font-bold">Escucha</div>
+            <div class="text-xs text-[var(--text-muted)]">Registra que escuchaste un álbum de tu fonoteca.</div>
+          </div>
+        </button>
+        <button type="button" onclick="chooseCategory('concierto')" class="w-full p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center gap-3 text-left hover:border-[var(--accent)]">
+          <span class="text-2xl">🎟️</span>
+          <div>
+            <div class="text-sm font-bold">Concierto</div>
+            <div class="text-xs text-[var(--text-muted)]">Crea un boleto con venue autocompletable y setlist.</div>
+          </div>
+        </button>
       </div>
     </div>
   </div>
-  <div id="modal-album-detail" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-album-detail')"><div id="album-detail-body" class="modal-sheet space-y-3.5"></div></div>
+
+  <!-- MODAL DETALLE DE ÁLBUM + TRACKLIST + ESCUCHAS -->
+  <div id="modal-album-detail" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-album-detail')">
+    <div id="album-detail-body" class="modal-sheet space-y-3.5"></div>
+  </div>
+
+  <!-- MODAL NUEVO / EDITAR ÁLBUM + TRACKLIST AUTOMÁTICO -->
   <div id="modal-album-form" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-album-form')">
     <div class="modal-sheet space-y-3">
-      <div class="flex items-center justify-between"><h3 id="album-form-title" class="text-base font-bold m-0">Registrar disco físico</h3><button onclick="closeModal('modal-album-form')" class="icon-btn">✕</button></div>
+      <div class="flex items-center justify-between">
+        <h3 id="album-form-title" class="text-base font-bold m-0">Registrar disco físico</h3>
+        <button onclick="closeModal('modal-album-form')" class="icon-btn">✕</button>
+      </div>
       <form id="album-form" onsubmit="saveAlbum(event)" class="grid grid-cols-2 gap-2.5">
-        <input id="a-id" type="hidden" /><input id="a-collection-id" type="hidden" /><input id="a-mbid" type="hidden" /><input id="a-portada" type="hidden" />
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Formato</label><select id="a-formato" class="input-base text-xs"><option value="CD">CD</option><option value="Vinilo">Vinilo</option><option value="DVD">DVD</option></select></div>
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Estado físico</label><select id="a-estado" class="input-base text-xs"><option value="Excelente">Excelente</option><option value="Bueno" selected>Bueno</option><option value="Regular">Regular</option><option value="Malo">Malo</option></select></div>
-        <div class="col-span-2"><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Título del álbum *</label><input id="a-titulo" required type="text" class="input-base" /></div>
-        <div class="col-span-2"><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Artista *</label><input id="a-artista" required type="text" class="input-base" /></div>
+        <input id="a-id" type="hidden" />
+        <input id="a-collection-id" type="hidden" />
+        <input id="a-mbid" type="hidden" />
+        <input id="a-portada" type="hidden" />
+
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Formato</label>
+          <select id="a-formato" class="input-base text-xs">
+            <option value="CD">CD</option>
+            <option value="Vinilo">Vinilo</option>
+            <option value="DVD">DVD</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Estado físico</label>
+          <select id="a-estado" class="input-base text-xs">
+            <option value="Excelente">Excelente</option>
+            <option value="Bueno" selected>Bueno</option>
+            <option value="Regular">Regular</option>
+            <option value="Malo">Malo</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Título del álbum *</label>
+          <input id="a-titulo" required type="text" placeholder="Ej. OK Computer" class="input-base" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Artista *</label>
+          <input id="a-artista" required type="text" placeholder="Ej. Radiohead" class="input-base" />
+        </div>
+
+        <!-- Portada + Buscador con confirmación -->
         <div class="col-span-2 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)] p-3 flex items-center gap-3">
           <div id="album-img-preview" class="w-16 h-16 rounded-xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden flex items-center justify-center text-2xl shrink-0">💿</div>
           <div class="flex-1 space-y-1.5">
-            <button type="button" onclick="searchAlbumCovers('album')" class="w-full py-2 px-3 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">🔎 Buscar portada en internet</button>
-            <label class="w-full py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">📷 Cargar foto / cámara<input id="a-file" type="file" accept="image/*" onchange="handleAlbumFile(event)" class="hidden" /></label>
+            <button type="button" onclick="searchAlbumCovers('album')" class="w-full py-2 px-3 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">
+              🔎 Buscar portada en internet
+            </button>
+            <label class="w-full py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+              📷 Cargar foto / cámara
+              <input id="a-file" type="file" accept="image/*" onchange="handleAlbumFile(event)" class="hidden" />
+            </label>
           </div>
         </div>
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Año</label><input id="a-anio" type="number" class="input-base" /></div>
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Género</label><input id="a-genero" type="text" class="input-base" /></div>
-        <div class="col-span-2"><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Edición</label><input id="a-edicion" type="text" class="input-base" /></div>
-        <div class="col-span-2"><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Notas</label><textarea id="a-notes" rows="2" class="input-base"></textarea></div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Año</label>
+          <input id="a-anio" type="number" placeholder="1997" class="input-base" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Género</label>
+          <input id="a-genero" type="text" placeholder="Rock Alternativo" class="input-base" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Edición</label>
+          <input id="a-edicion" type="text" placeholder="Primera edición / Remaster" class="input-base" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Notas</label>
+          <textarea id="a-notes" rows="2" placeholder="Detalles físicos, dedicatorias…" class="input-base"></textarea>
+        </div>
+
+        <!-- Editor de Tracklist Automático -->
         <div class="col-span-2 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)] p-3 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 flex-wrap"><div><label class="text-xs font-bold block">Tracklist del álbum</label><span id="tracklist-status" class="text-[11px] text-[var(--text-muted)]">Se carga automáticamente al confirmar portada</span></div><button type="button" id="btn-auto-tracklist" onclick="fetchTracklistAuto(true)" class="px-3 py-1.5 rounded-xl border border-[var(--accent)] text-[var(--accent)] text-[11px] font-bold hover:bg-[var(--accent-soft)]">⚡ Cargar tracklist automático</button></div>
-          <div class="grid grid-cols-12 gap-1.5"><input id="a-track-title" type="text" placeholder="Título de la pista…" class="input-base text-xs col-span-8" /><input id="a-track-dur" type="text" placeholder="3:45" class="input-base text-xs col-span-2 text-center" /><button type="button" onclick="addTrackToDraft()" class="col-span-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold">+</button></div>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <label class="text-xs font-bold block">Tracklist del álbum</label>
+              <span id="tracklist-status" class="text-[11px] text-[var(--text-muted)]">Se carga automáticamente al confirmar portada</span>
+            </div>
+            <button type="button" id="btn-auto-tracklist" onclick="fetchTracklistAuto(true)" class="px-3 py-1.5 rounded-xl border border-[var(--accent)] text-[var(--accent)] text-[11px] font-bold hover:bg-[var(--accent-soft)]">
+              ⚡ Cargar tracklist automático
+            </button>
+          </div>
+
+          <div class="grid grid-cols-12 gap-1.5">
+            <input id="a-track-title" type="text" placeholder="Título de la pista…" class="input-base text-xs col-span-8" />
+            <input id="a-track-dur" type="text" placeholder="3:45" class="input-base text-xs col-span-2 text-center" />
+            <button type="button" onclick="addTrackToDraft()" class="col-span-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold">+</button>
+          </div>
+
           <div id="a-tracklist-draft" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
         </div>
-        <div class="col-span-2 flex gap-2 pt-1"><button type="button" onclick="closeModal('modal-album-form')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button><button type="submit" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">Guardar</button></div>
+
+        <div class="col-span-2 flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-album-form')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">Guardar</button>
+        </div>
       </form>
     </div>
   </div>
+
+  <!-- MODAL RÁPIDO: REGISTRAR ESCUCHA -->
   <div id="modal-quick-listen" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-quick-listen')">
     <div class="modal-sheet space-y-3">
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold m-0">Registrar escucha</h3><button onclick="closeModal('modal-quick-listen')" class="icon-btn">✕</button></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold m-0">Registrar escucha</h3>
+        <button onclick="closeModal('modal-quick-listen')" class="icon-btn">✕</button>
+      </div>
       <form onsubmit="saveQuickListen(event)" class="space-y-3">
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Álbum *</label><select id="ql-album" required class="input-base text-xs"></select></div>
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Comentario (opcional)</label><input id="ql-comment" type="text" class="input-base" /></div>
-        <div class="flex gap-2"><button type="button" onclick="closeModal('modal-quick-listen')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button><button type="submit" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">Guardar escucha</button></div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Álbum *</label>
+          <select id="ql-album" required class="input-base text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Comentario (opcional)</label>
+          <input id="ql-comment" type="text" placeholder="Ej. Escucha en vinilo, canción favorita…" class="input-base" />
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('modal-quick-listen')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">Guardar escucha</button>
+        </div>
       </form>
     </div>
   </div>
-  <div id="modal-concert-back" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-concert-back')"><div id="concert-back-body" class="modal-sheet space-y-3"></div></div>
+
+  <!-- MODAL REVERSO DEL BOLETO -->
+  <div id="modal-concert-back" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-concert-back')">
+    <div id="concert-back-body" class="modal-sheet space-y-3"></div>
+  </div>
+
+  <!-- MODAL CREAR / EDITAR CONCIERTO + SETLIST CON AUTOCOMPLETADO -->
   <div id="modal-concert-form" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-concert-form')">
     <div class="modal-sheet space-y-3">
-      <div class="flex items-center justify-between"><h3 id="concert-form-title" class="text-base font-bold m-0">Registrar concierto</h3><button onclick="closeModal('modal-concert-form')" class="icon-btn">✕</button></div>
+      <div class="flex items-center justify-between">
+        <h3 id="concert-form-title" class="text-base font-bold m-0">Registrar concierto</h3>
+        <button onclick="closeModal('modal-concert-form')" class="icon-btn">✕</button>
+      </div>
       <form id="concert-form" onsubmit="saveConcert(event)" class="grid grid-cols-2 gap-2.5">
         <input id="c-id" type="hidden" />
-        <div class="col-span-2"><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Artista / Banda *</label><input id="c-artista" required type="text" class="input-base" /></div>
-        <div class="col-span-2"><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Nombre de la gira *</label><input id="c-gira" required type="text" class="input-base" /></div>
-        <div class="col-span-2 relative"><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Venue / Lugar (autocompletar)</label><input id="c-venue" type="text" autocomplete="off" oninput="handleVenueAutocomplete(this.value)" class="input-base" /><div id="venue-suggestions" class="autocomplete-list"></div></div>
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Fecha</label><input id="c-fecha" type="date" class="input-base" /></div>
-        <div><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Hora</label><input id="c-hora" type="time" value="21:00" class="input-base" /></div>
-        <div class="col-span-2"><label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Acabado del boleto</label><select id="c-acabado" class="input-base text-xs"><option value="gold">Dorado</option><option value="silver">Plateado</option></select></div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Artista / Banda *</label>
+          <input id="c-artista" required type="text" placeholder="Ej. José Madero" class="input-base" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Nombre de la gira *</label>
+          <input id="c-gira" required type="text" placeholder="Ej. Sarajevo Tour" class="input-base" />
+        </div>
+        <div class="col-span-2 relative">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Venue / Lugar (autocompletar)</label>
+          <input id="c-venue" type="text" autocomplete="off" oninput="handleVenueAutocomplete(this.value)" placeholder="Ej. Auditorio Nacional, Teatro Diana…" class="input-base" />
+          <div id="venue-suggestions" class="autocomplete-list"></div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Fecha</label>
+          <input id="c-fecha" type="date" class="input-base" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Hora</label>
+          <input id="c-hora" type="time" value="21:00" class="input-base" />
+        </div>
+        <div class="col-span-2">
+          <label class="block text-[11px] font-semibold text-[var(--text-muted)] mb-1">Acabado del boleto</label>
+          <select id="c-acabado" class="input-base text-xs">
+            <option value="gold">Dorado</option>
+            <option value="silver">Plateado</option>
+          </select>
+        </div>
+
         <div class="col-span-2 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)] p-3 flex items-center gap-3">
           <div id="concert-img-preview" class="w-16 h-16 rounded-xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden flex items-center justify-center text-2xl shrink-0">🎟️</div>
-          <div class="flex-1 space-y-1.5"><button type="button" onclick="searchAlbumCovers('concert')" class="w-full py-2 px-3 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">🔎 Buscar imagen en internet</button><label class="w-full py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">📷 Cargar imagen<input id="c-file" type="file" accept="image/*" onchange="handleConcertFile(event)" class="hidden" /></label></div>
+          <div class="flex-1 space-y-1.5">
+            <button type="button" onclick="searchAlbumCovers('concert')" class="w-full py-2 px-3 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">
+              🔎 Buscar imagen en internet
+            </button>
+            <label class="w-full py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+              📷 Cargar imagen
+              <input id="c-file" type="file" accept="image/*" onchange="handleConcertFile(event)" class="hidden" />
+            </label>
+          </div>
           <input id="c-img-url" type="hidden" />
         </div>
+
+        <!-- Setlist con autocompletado iTunes entity=song -->
         <div class="col-span-2 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)] p-3 space-y-2">
-          <div class="flex items-center justify-between"><label class="text-xs font-bold">Setlist del concierto</label><span class="text-[11px] text-[var(--text-muted)]">Autocompletar iTunes</span></div>
-          <div class="relative flex gap-2"><input id="c-song-input" type="text" autocomplete="off" oninput="handleSongAutocomplete(this.value)" class="input-base text-xs flex-1" /><button type="button" onclick="addSongToDraftSetlist()" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold shrink-0">+ Añadir</button><div id="song-suggestions" class="autocomplete-list"></div></div>
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold">Setlist del concierto</label>
+            <span class="text-[11px] text-[var(--text-muted)]">Autocompletar iTunes</span>
+          </div>
+          <div class="relative flex gap-2">
+            <input id="c-song-input" type="text" autocomplete="off" oninput="handleSongAutocomplete(this.value)" placeholder="Escribe o busca una canción…" class="input-base text-xs flex-1" />
+            <button type="button" onclick="addSongToDraftSetlist()" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-bold shrink-0">+ Añadir</button>
+            <div id="song-suggestions" class="autocomplete-list"></div>
+          </div>
           <div id="c-setlist-draft" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
         </div>
-        <div class="col-span-2 flex gap-2 pt-1"><button type="button" onclick="closeModal('modal-concert-form')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button><button type="submit" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">Guardar boleto</button></div>
+
+        <div class="col-span-2 flex gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-concert-form')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">Guardar boleto</button>
+        </div>
       </form>
     </div>
   </div>
+
+  <!-- MODAL CONFIRMACIÓN DE PORTADA / IMAGEN -->
   <div id="modal-cover-confirm" class="modal-backdrop" style="z-index:75;" onclick="if(event.target===this) closeModal('modal-cover-confirm')">
     <div class="modal-sheet space-y-3">
-      <div class="flex items-center justify-between"><h3 class="text-base font-bold m-0">Confirmar portada / imagen</h3><button onclick="closeModal('modal-cover-confirm')" class="icon-btn">✕</button></div>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold m-0">Confirmar portada / imagen</h3>
+        <button onclick="closeModal('modal-cover-confirm')" class="icon-btn">✕</button>
+      </div>
       <p id="cover-search-status" class="text-xs text-[var(--text-muted)] m-0">Selecciona una edición:</p>
       <div id="cover-results-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-h-64 overflow-y-auto"></div>
-      <div class="flex gap-2 pt-1"><button type="button" onclick="closeModal('modal-cover-confirm')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button><button type="button" id="btn-confirm-cover" disabled onclick="confirmCoverSelection()" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold disabled:opacity-45">Aplicar selección</button></div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeModal('modal-cover-confirm')" class="flex-1 py-2.5 rounded-xl border border-[var(--border)] text-xs font-semibold">Cancelar</button>
+        <button type="button" id="btn-confirm-cover" disabled onclick="confirmCoverSelection()" class="flex-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold disabled:opacity-45">Aplicar selección</button>
+      </div>
     </div>
   </div>
-  <div id="modal-artist-hub" class="modal-backdrop" style="z-index:72;" onclick="if(event.target===this) closeModal('modal-artist-hub')"><div id="artist-hub-body" class="modal-sheet space-y-4"></div></div>
-  <div id="modal-user" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-user')">
-    <div class="modal-sheet space-y-3"><div class="flex items-center justify-between"><h3 class="text-base font-bold m-0">Cuenta de Google</h3><button onclick="closeModal('modal-user')" class="icon-btn">✕</button></div><div id="google-account-body" class="space-y-3"></div></div>
+
+  <!-- HUB / PERFIL UNIFICADO POR ARTISTA ("TODO EN UNO") -->
+  <div id="modal-artist-hub" class="modal-backdrop" style="z-index:72;" onclick="if(event.target===this) closeModal('modal-artist-hub')">
+    <div id="artist-hub-body" class="modal-sheet space-y-4"></div>
   </div>
+
+  <!-- MODAL CUENTA GOOGLE -->
+  <div id="modal-user" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-user')">
+    <div class="modal-sheet space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold m-0">Cuenta de Google</h3>
+        <button onclick="closeModal('modal-user')" class="icon-btn">✕</button>
+      </div>
+      <div id="google-account-body" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[90] px-4 py-2 rounded-full bg-[var(--text)] text-[var(--bg)] text-xs font-semibold shadow-xl hidden max-w-[90vw] text-center"></div>
 
   <script>
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzAuPvowo7-mJkifCoyQx2YS9R0PoBh2rzrlgzRURqcwGwRBPzuUl9VcWBsOm1hZFykdw/exec';
     const GOOGLE_CLIENT_ID = '154601747050-ngmeuit6fdsl4sd8ubhvnm918bs9c2ui.apps.googleusercontent.com';
     const STORAGE_KEY = 'fonotecapp_v3_state';
-    const FALLBACK_VENUES = ['Auditorio Nacional, Ciudad de México, México','Auditorio Telmex, Zapopan, Jalisco, México','Teatro Diana, Guadalajara, Jalisco, México','Estadio GNP Seguros, Ciudad de México, México','Movistar Arena, Buenos Aires, Argentina'];
-    const FALLBACK_SONGS = ['Mercedes','El Discípulo','Lunes','Fin de Semana','Noche de Brujas','Rey Ahogado','Luna de Octubre','Cerraron los Bares','Karma Police','No Surprises'];
+    const FALLBACK_VENUES = [
+      'Auditorio Nacional, Ciudad de México, México',
+      'Auditorio Telmex, Zapopan, Jalisco, México',
+      'Teatro Diana, Guadalajara, Jalisco, México',
+      'Estadio GNP Seguros, Ciudad de México, México',
+      'Movistar Arena, Buenos Aires, Argentina'
+    ];
+    const FALLBACK_SONGS = [
+      'Mercedes', 'El Discípulo', 'Lunes', 'Fin de Semana', 'Noche de Brujas',
+      'Rey Ahogado', 'Luna de Octubre', 'Cerraron los Bares', 'Karma Police', 'No Surprises'
+    ];
 
     function makeArt(label, sub, c1, c2) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs><rect width="600" height="400" fill="url(#g)"/><circle cx="300" cy="180" r="105" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="2"/><text x="300" y="192" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="44" font-weight="800">${label}</text><text x="300" y="236" text-anchor="middle" fill="#fff" fill-opacity="0.76" font-family="Inter,sans-serif" font-size="20" font-weight="600">${sub}</text></svg>`;
@@ -546,15 +800,19 @@
         filters: { formato: '', artista: '', genero: '', anio: '', edicion: '', estado: '', orden: 'recientes', listenUser: '', finish: '' },
         albums: [],
         listens: [],
-        concerts: [
-          { id: 'CON-1', artista: 'José Madero', gira: 'Sarajevo Tour', venue: 'Auditorio Telmex, Zapopan, Jalisco, México', fecha: '2026-11-14', hora: '21:00', acabado: 'gold', imagen: makeArt('SARAJEVO', 'JOSÉ MADERO', '#92400e', '#18181b'), setlist: ['Preludio', 'Mercedes', 'Noche de Brujas', 'Rey Ahogado', 'Cerraron los Bares'] },
-          { id: 'CON-2', artista: 'Gustavo Cerati', gira: 'Siempre es Hoy Tour', venue: 'Auditorio Nacional, Ciudad de México, México', fecha: '2026-05-22', hora: '20:30', acabado: 'silver', imagen: makeArt('CERATI', 'EN VIVO', '#334155', '#09090b'), setlist: ['Puente', 'Tabú', 'Crimen', 'Adiós'] }
-        ]
+        concerts: []
       };
     }
 
     let state = loadState();
-    let venueTimer = null, songTimer = null, coverSearchMode = 'album', selectedCandidate = null, albumPendingImg = '', draftTracklist = [], concertPendingImg = '', draftSetlist = [];
+    let venueTimer = null;
+    let songTimer = null;
+    let coverSearchMode = 'album'; // 'album' | 'concert'
+    let selectedCandidate = null;
+    let albumPendingImg = '';
+    let draftTracklist = [];
+    let concertPendingImg = '';
+    let draftSetlist = [];
 
     function loadState() {
       try {
@@ -562,78 +820,1178 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           const seed = createSeedData();
-          return Object.assign(seed, parsed, { albums: Array.isArray(parsed.albums) ? parsed.albums.map((a) => ({ ...a, tracklist: Array.isArray(a.tracklist) ? a.tracklist : [] })) : seed.albums });
+          return Object.assign(seed, parsed, {
+            albums: Array.isArray(parsed.albums) ? parsed.albums.map((a) => ({
+              ...a,
+              tracklist: Array.isArray(a.tracklist) ? a.tracklist : []
+            })) : seed.albums
+          });
         }
       } catch (e) {}
       return createSeedData();
     }
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
     const $ = (id) => document.getElementById(id);
-    function escapeHtml(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-    function formatMs(ms) { const n = Number(ms); if (!n || isNaN(n)) return ''; const s = Math.round(n / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
-    function showToast(msg) { const t = $('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(showToast._t); showToast._t = setTimeout(() => t.classList.add('hidden'), 2600); }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatMs(ms) {
+      const n = Number(ms);
+      if (!n || isNaN(n)) return '';
+      const totalSec = Math.round(n / 1000);
+      const min = Math.floor(totalSec / 60);
+      const sec = totalSec % 60;
+      return `${min}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
     function openModal(id) { $(id).classList.add('open'); }
     function closeModal(id) { $(id).classList.remove('open'); }
-    function applyTheme(theme) { state.theme = theme; document.documentElement.setAttribute('data-theme', theme); $('btn-theme').textContent = theme === 'dark' ? '☀️' : '🌙'; $('meta-theme-color').setAttribute('content', theme === 'dark' ? '#121214' : '#f7f7f5'); saveState(); }
-    function decodeJwtPayload(token) { try { const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(atob(b64).split('').map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''))); } catch (e) { return null; } }
-    function getActiveUser() { return (state.googleUser && state.googleUser.email) ? { name: state.googleUser.name || state.googleUser.email.split('@')[0], email: state.googleUser.email, picture: state.googleUser.picture || '', idToken: state.googleUser.idToken || '' } : { name: 'Acceder', email: '', picture: '', idToken: '' }; }
-    function updateUserChip() { const u = getActiveUser(); if (u.email) { $('user-avatar').textContent = u.name[0].toUpperCase(); $('user-name').textContent = u.name.split(' ')[0]; $('btn-user').title = `${u.name} (${u.email})`; } else { $('user-avatar').textContent = '?'; $('user-name').textContent = 'Acceder'; $('btn-user').title = 'Iniciar sesión con Google'; } }
-    function handleGoogleCredential(response) { const payload = decodeJwtPayload(response.credential); if (!payload || !payload.email) { showToast('No se pudo verificar la cuenta de Google'); return; } state.googleUser = { name: payload.name || payload.given_name || payload.email.split('@')[0], email: payload.email, picture: payload.picture || '', idToken: response.credential }; saveState(); updateUserChip(); closeModal('modal-user'); showToast('Sesión iniciada: ' + state.googleUser.name); }
-    function switchTab(tab) { state.activeTab = tab; $('view-catalogo').classList.toggle('hidden', tab !== 'catalogo'); $('view-escuchas').classList.toggle('hidden', tab !== 'escuchas'); $('view-conciertos').classList.toggle('hidden', tab !== 'conciertos'); ['catalogo', 'escuchas', 'conciertos'].forEach((t) => $('nav-' + t).classList.toggle('active', t === tab)); saveState(); }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      $('btn-theme').textContent = theme === 'dark' ? '☀️' : '🌙';
+      $('meta-theme-color').setAttribute('content', theme === 'dark' ? '#121214' : '#f7f7f5');
+      saveState();
+    }
+
+    function decodeJwtPayload(token) {
+      try {
+        const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(atob(b64).split('').map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function getActiveUser() {
+      if (state.googleUser && state.googleUser.email) {
+        return {
+          name: state.googleUser.name || state.googleUser.email.split('@')[0],
+          email: state.googleUser.email,
+          picture: state.googleUser.picture || '',
+          idToken: state.googleUser.idToken || ''
+        };
+      }
+      return { name: 'Acceder', email: '', picture: '', idToken: '' };
+    }
+
+    function updateUserChip() {
+      const u = getActiveUser();
+      if (u.email) {
+        $('user-avatar').textContent = u.name[0].toUpperCase();
+        $('user-name').textContent = u.name.split(' ')[0];
+        $('btn-user').title = `${u.name} (${u.email})`;
+      } else {
+        $('user-avatar').textContent = '?';
+        $('user-name').textContent = 'Acceder';
+        $('btn-user').title = 'Iniciar sesión con Google';
+      }
+    }
+
+    function handleGoogleCredential(response) {
+      const payload = decodeJwtPayload(response.credential);
+      if (!payload || !payload.email) {
+        showToast('No se pudo verificar la cuenta de Google');
+        return;
+      }
+      state.googleUser = {
+        name: payload.name || payload.given_name || payload.email.split('@')[0],
+        email: payload.email,
+        picture: payload.picture || '',
+        idToken: response.credential
+      };
+      saveState();
+      updateUserChip();
+      closeModal('modal-user');
+      showToast('Sesión iniciada: ' + state.googleUser.name);
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      $('view-catalogo').classList.toggle('hidden', tab !== 'catalogo');
+      $('view-escuchas').classList.toggle('hidden', tab !== 'escuchas');
+      $('view-conciertos').classList.toggle('hidden', tab !== 'conciertos');
+      ['catalogo', 'escuchas', 'conciertos'].forEach((t) => $('nav-' + t).classList.toggle('active', t === tab));
+      saveState();
+    }
+
     function openCategorySelector() { openModal('modal-category-picker'); }
-    function chooseCategory(cat) { closeModal('modal-category-picker'); if (cat === 'catalogo') openAlbumForm(null); else if (cat === 'escucha') { $('ql-album').innerHTML = state.albums.map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.titulo)} — ${escapeHtml(a.artista)} (${escapeHtml(a.formato)})</option>`).join(''); $('ql-comment').value = ''; openModal('modal-quick-listen'); } else if (cat === 'concierto') openConcertForm(null); }
+
+    function chooseCategory(cat) {
+      closeModal('modal-category-picker');
+      if (cat === 'catalogo') {
+        openAlbumForm(null);
+      } else if (cat === 'escucha') {
+        $('ql-album').innerHTML = state.albums.map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.titulo)} — ${escapeHtml(a.artista)} (${escapeHtml(a.formato)})</option>`).join('');
+        $('ql-comment').value = '';
+        openModal('modal-quick-listen');
+      } else if (cat === 'concierto') {
+        openConcertForm(null);
+      }
+    }
+
     function toggleFiltersPanel() { $('filters-panel').classList.toggle('hidden'); }
-    function setFormatFilter(fmt) { state.filters.formato = fmt; document.querySelectorAll('[data-fmt]').forEach((b) => b.classList.toggle('active', b.dataset.fmt === fmt)); renderCatalog(); }
-    function clearCatalogFilters() { state.filters.formato = ''; state.filters.orden = 'recientes'; $('f-orden').value = 'recientes'; ['artista','genero','anio','edicion','estado'].forEach((k) => { state.filters[k] = ''; $('f-' + k).value = ''; }); $('search-input').value = ''; document.querySelectorAll('[data-fmt]').forEach((b) => b.classList.toggle('active', b.dataset.fmt === '')); renderCatalog(); }
-    function populateFilters() { const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es')); const fill = (id, vals, label) => { const el = $(id); const cur = el.value; el.innerHTML = `<option value="">${label}</option>` + vals.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join(''); el.value = vals.includes(cur) ? cur : ''; }; fill('f-artista', uniq(state.albums.map((a) => a.artista)), 'Todos'); fill('f-genero', uniq(state.albums.map((a) => a.genero)), 'Todos'); fill('f-anio', uniq(state.albums.map((a) => a.anio)).reverse(), 'Todos'); fill('f-edicion', uniq(state.albums.map((a) => a.edicion)), 'Todas'); fill('f-listen-user', uniq(state.listens.map((l) => l.usuario)), 'Todos los usuarios'); }
-    function renderCatalog() { populateFilters(); const q = $('search-input').value.trim().toLowerCase(); const fmt = state.filters.formato, artista = $('f-artista').value, genero = $('f-genero').value, anio = $('f-anio').value, edicion = $('f-edicion').value, estado = $('f-estado').value, orden = $('f-orden').value || 'recientes'; let list = state.albums.filter((a) => (!fmt || a.formato === fmt) && (!artista || a.artista === artista) && (!genero || a.genero === genero) && (!anio || a.anio === anio) && (!edicion || a.edicion === edicion) && (!estado || a.estado === estado) && (!q || `${a.titulo} ${a.artista} ${a.edicion} ${a.notas} ${(a.tracklist||[]).map(t=>t.title).join(' ')}`.toLowerCase().includes(q))); list = [...list]; if (orden === 'artista') list.sort((a, b) => a.artista.localeCompare(b.artista, 'es')); else if (orden === 'titulo') list.sort((a, b) => a.titulo.localeCompare(b.titulo, 'es')); else if (orden === 'anio_desc') list.sort((a, b) => (parseInt(b.anio) || 0) - (parseInt(a.anio) || 0)); $('catalog-count').textContent = `${list.length} de ${state.albums.length} ítems`; $('listens-count').textContent = `${state.listens.length} escuchas`; $('catalog-grid').innerHTML = list.map((a) => { const plays = state.listens.filter((l) => l.albumId === a.id).length; const trackCount = (a.tracklist || []).length; return `<article onclick="openAlbumDetail('${a.id}')" class="cursor-pointer rounded-2xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden"><div class="relative aspect-square bg-[var(--surface-alt)]"><img src="${escapeHtml(a.portada)}" alt="${escapeHtml(a.titulo)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" /><span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-bold">${escapeHtml(a.formato)}</span>${trackCount ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-zinc-200 text-[10px] font-semibold">${trackCount} pistas</span>` : ''}${plays ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-amber-400 text-[10px] font-bold">🎧 ${plays}</span>` : ''}</div><div class="p-3 space-y-1"><div class="text-sm font-bold truncate">${escapeHtml(a.titulo)}</div><div class="text-xs text-[var(--text-muted)] truncate">${escapeHtml(a.artista)}</div><div class="flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-0.5"><span>${escapeHtml(a.anio || '—')}</span><span class="inline-flex items-center gap-1 font-semibold"><span class="w-2 h-2 rounded-full dot-${escapeHtml(a.estado)}"></span>${escapeHtml(a.estado)}</span></div></div></article>`; }).join(''); }
-    function openAlbumForm(album) { $('album-form-title').textContent = album ? 'Editar disco físico' : 'Registrar disco físico'; $('a-id').value = album ? album.id : ''; $('a-collection-id').value = album ? (album.collectionId || '') : ''; $('a-mbid').value = album ? (album.mbid || '') : ''; $('a-formato').value = album ? album.formato : 'CD'; $('a-estado').value = album ? album.estado : 'Bueno'; $('a-titulo').value = album ? album.titulo : ''; $('a-artista').value = album ? album.artista : ''; $('a-anio').value = album ? album.anio : ''; $('a-genero').value = album ? album.genero : ''; $('a-edicion').value = album ? album.edicion : ''; $('a-notes').value = album ? album.notas : ''; albumPendingImg = album ? (album.portada || '') : ''; $('a-portada').value = albumPendingImg; $('album-img-preview').innerHTML = albumPendingImg ? `<img src="${escapeHtml(albumPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : '💿'; draftTracklist = album && Array.isArray(album.tracklist) ? album.tracklist.map((t, i) => ({ trackNumber: t.trackNumber || i + 1, title: t.title, duration: t.duration || '' })) : []; $('tracklist-status').textContent = draftTracklist.length ? `${draftTracklist.length} pistas cargadas` : 'Se carga automáticamente al confirmar portada'; renderDraftTracklist(); openModal('modal-album-form'); }
-    function renderDraftTracklist() { const box = $('a-tracklist-draft'); if (!draftTracklist.length) { box.innerHTML = '<div class="text-[11px] text-[var(--text-muted)]">Sin pistas todavía. Usa el buscador de portada o agrega manualmente.</div>'; return; } box.innerHTML = draftTracklist.map((t, idx) => `<div class="flex items-center justify-between gap-2 bg-[var(--surface)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs"><div class="min-w-0 flex-1 flex items-center gap-2"><span class="text-[var(--text-muted)] font-bold w-5 shrink-0">${idx + 1}.</span><input type="text" value="${escapeHtml(t.title)}" onchange="updateDraftTrack(${idx}, 'title', this.value)" class="bg-transparent border-none text-xs font-medium w-full outline-none" /></div><input type="text" value="${escapeHtml(t.duration || '')}" placeholder="--:--" onchange="updateDraftTrack(${idx}, 'duration', this.value)" class="w-12 text-center bg-[var(--surface-alt)] border border-[var(--border)] rounded-lg px-1 py-0.5 text-[11px]" /><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="moveDraftTrack(${idx}, -1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↑</button><button type="button" onclick="moveDraftTrack(${idx}, 1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↓</button><button type="button" onclick="removeDraftTrack(${idx})" class="px-1.5 py-0.5 rounded text-red-500">✕</button></div></div>`).join(''); }
-    function addTrackToDraft() { const title = $('a-track-title').value.trim(), duration = $('a-track-dur').value.trim(); if (!title) return; draftTracklist.push({ trackNumber: draftTracklist.length + 1, title, duration }); $('a-track-title').value = ''; $('a-track-dur').value = ''; $('tracklist-status').textContent = `${draftTracklist.length} pistas en el tracklist`; renderDraftTracklist(); }
-    function updateDraftTrack(idx, field, val) { if (draftTracklist[idx]) draftTracklist[idx][field] = val.trim(); }
-    function moveDraftTrack(idx, delta) { const target = idx + delta; if (target < 0 || target >= draftTracklist.length) return; const tmp = draftTracklist[idx]; draftTracklist[idx] = draftTracklist[target]; draftTracklist[target] = tmp; draftTracklist = draftTracklist.map((t, i) => ({ ...t, trackNumber: i + 1 })); renderDraftTracklist(); }
-    function removeDraftTrack(idx) { draftTracklist.splice(idx, 1); draftTracklist = draftTracklist.map((t, i) => ({ ...t, trackNumber: i + 1 })); $('tracklist-status').textContent = `${draftTracklist.length} pistas en el tracklist`; renderDraftTracklist(); }
-    function jsonpRequest(url, timeoutMs = 6000) { return new Promise((resolve, reject) => { const cbName = 'fonotecJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 100000); const script = document.createElement('script'); const sep = url.indexOf('?') > -1 ? '&' : '?'; const timer = setTimeout(() => { cleanup(); reject(new Error('JSONP timeout')); }, timeoutMs); function cleanup() { clearTimeout(timer); if (script.parentNode) script.parentNode.removeChild(script); try { delete window[cbName]; } catch (e) { window[cbName] = undefined; } } window[cbName] = (data) => { cleanup(); resolve(data); }; script.onerror = () => { cleanup(); reject(new Error('JSONP load error')); }; script.src = url + sep + 'callback=' + cbName; document.body.appendChild(script); }); }
-    async function fetchJsonWithJsonpFallback(url) { try { const r = await fetch(url); if (r.ok) return await r.json(); } catch (e) {} return await jsonpRequest(url); }
-    async function fetchTracklistAuto(notify = false) { const collectionId = $('a-collection-id').value.trim(), mbid = $('a-mbid').value.trim(), titulo = $('a-titulo').value.trim(), artista = $('a-artista').value.trim(); $('tracklist-status').textContent = 'Cargando tracklist automático…'; let tracks = []; const parseItunesLookup = (j) => (!j || !Array.isArray(j.results)) ? [] : j.results.filter((r) => r && r.wrapperType === 'track' && r.trackName).map((r, idx) => ({ trackNumber: r.trackNumber || idx + 1, title: r.trackName, duration: formatMs(r.trackTimeMillis) })); if (collectionId) { try { tracks = parseItunesLookup(await fetchJsonWithJsonpFallback(`https://itunes.apple.com/lookup?id=${encodeURIComponent(collectionId)}&entity=song&limit=200`)); } catch (e) {} } if (!tracks.length && (titulo || artista)) { for (const qTerm of [`${artista} ${titulo}`.trim(), titulo, `${titulo} ${artista}`.trim()].filter(Boolean)) { try { const sj = await fetchJsonWithJsonpFallback(`https://itunes.apple.com/search?term=${encodeURIComponent(qTerm)}&entity=album&limit=8`); const albums = Array.isArray(sj?.results) ? sj.results : []; for (const alb of albums.slice(0, 3)) { if (!alb.collectionId) continue; const found = parseItunesLookup(await fetchJsonWithJsonpFallback(`https://itunes.apple.com/lookup?id=${encodeURIComponent(alb.collectionId)}&entity=song&limit=200`)); if (found.length) { tracks = found; $('a-collection-id').value = String(alb.collectionId); break; } } if (tracks.length) break; } catch (e) {} } } if (tracks.length) { draftTracklist = tracks; $('tracklist-status').textContent = `Cargado automáticamente (${tracks.length} pistas)`; renderDraftTracklist(); if (notify) showToast(`Tracklist cargado (${tracks.length} pistas)`); } else { $('tracklist-status').textContent = draftTracklist.length ? `Sin cambios en API · Conservando ${draftTracklist.length} pistas` : 'No se encontró tracklist automático; puedes añadirlo manual'; if (notify) showToast('No se encontró tracklist automático para este ítem'); } }
-    function saveAlbum(e) { e.preventDefault(); const id = $('a-id').value, titulo = $('a-titulo').value.trim(), artista = $('a-artista').value.trim(), existing = id ? state.albums.find((x) => x.id === id) : null; const data = { id: id || ('ALB-' + Date.now()), formato: $('a-formato').value, titulo, artista, anio: $('a-anio').value.trim(), genero: $('a-genero').value.trim(), edicion: $('a-edicion').value.trim() || 'Estándar', estado: $('a-estado').value, notas: $('a-notes').value.trim(), collectionId: $('a-collection-id').value.trim(), mbid: $('a-mbid').value.trim(), portada: $('a-portada').value || albumPendingImg || (existing && existing.portada) || makeArt(titulo.slice(0, 8).toUpperCase(), artista.slice(0, 12).toUpperCase(), '#27272a', '#09090b'), tracklist: draftTracklist.map((t, i) => ({ trackNumber: i + 1, title: t.title, duration: t.duration || '' })) }; if (id) { const idx = state.albums.findIndex((x) => x.id === id); if (idx > -1) state.albums[idx] = data; } else state.albums.unshift(data); saveState(); closeModal('modal-album-form'); switchTab('catalogo'); renderCatalog(); showToast(id ? 'Disco y tracklist actualizados' : 'Disco guardado con tracklist'); }
-    function deleteAlbum(albumId) { state.albums = state.albums.filter((x) => x.id !== albumId); saveState(); closeModal('modal-album-detail'); renderCatalog(); showToast('Disco eliminado'); }
-    function openAlbumDetail(albumId) { const a = state.albums.find((x) => x.id === albumId); if (!a) return; const listens = state.listens.filter((l) => l.albumId === albumId).slice().reverse(); const tracks = Array.isArray(a.tracklist) ? a.tracklist : []; $('album-detail-body').innerHTML = `<div class="flex items-start justify-between gap-3"><div class="flex gap-3"><img src="${escapeHtml(a.portada)}" referrerpolicy="no-referrer" class="w-20 h-20 rounded-2xl object-cover border border-[var(--border)] shrink-0" /><div><div class="text-[11px] font-bold text-[var(--accent)]">${escapeHtml(a.formato)} · ${escapeHtml(a.anio || '—')}</div><h3 class="text-base font-extrabold m-0">${escapeHtml(a.titulo)}</h3><div class="text-xs text-[var(--text-muted)] mt-0.5"><span class="artist-link" onclick="closeModal('modal-album-detail'); openArtistHub('${escapeHtml(encodeURIComponent(a.artista))}')">${escapeHtml(a.artista)}</span> · ${escapeHtml(a.estado)}</div></div></div><button onclick="closeModal('modal-album-detail')" class="icon-btn">✕</button></div>${a.notas ? `<p class="text-xs bg-[var(--surface-alt)] p-3 rounded-xl m-0">${escapeHtml(a.notas)}</p>` : ''}<div class="rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)] p-3 space-y-1.5"><div class="flex items-center justify-between"><span class="text-xs font-bold">Tracklist</span><span class="text-[11px] text-[var(--text-muted)]">${tracks.length} pistas</span></div>${tracks.length ? `<ol class="m-0 p-0 list-none divide-y divide-[var(--border)] text-xs">${tracks.map((t, idx) => `<li class="py-1.5 flex items-center justify-between gap-2"><span class="truncate"><strong class="text-[var(--text-muted)] mr-1.5">${t.trackNumber || idx + 1}.</strong>${escapeHtml(t.title)}</span>${t.duration ? `<span class="text-[11px] text-[var(--text-muted)] shrink-0">${escapeHtml(t.duration)}</span>` : ''}</li>`).join('')}</ol>` : '<div class="text-xs text-[var(--text-muted)]">Sin tracklist registrado.</div>'}</div><form onsubmit="addListen(event, '${a.id}')" class="flex gap-2"><input id="listen-comment" type="text" placeholder="Comentario de escucha (opcional)…" class="input-base text-xs flex-1" /><button class="px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold shrink-0">Escuchado</button></form><div class="flex gap-2 pt-2 border-t border-[var(--border)]"><button type="button" onclick="closeModal('modal-album-detail'); openAlbumForm(state.albums.find(x=>x.id==='${a.id}'))" class="flex-1 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold">✏️ Editar álbum</button><button type="button" onclick="deleteAlbum('${a.id}')" class="px-4 py-2 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs font-semibold">🗑️ Eliminar</button></div>`; openModal('modal-album-detail'); }
-    function addListen(e, albumId) { e.preventDefault(); const a = state.albums.find((x) => x.id === albumId); const u = getActiveUser(); state.listens.push({ id: 'LIS-' + Date.now(), albumId, titulo: a.titulo, artista: a.artista, usuario: u.name, fecha: new Date().toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }), comentario: $('listen-comment').value.trim() }); saveState(); renderCatalog(); renderListens(); openAlbumDetail(albumId); showToast('Escucha registrada'); }
-    function saveQuickListen(e) { e.preventDefault(); const albumId = $('ql-album').value; const a = state.albums.find((x) => x.id === albumId); if (!a) return; const u = getActiveUser(); state.listens.push({ id: 'LIS-' + Date.now(), albumId, titulo: a.titulo, artista: a.artista, usuario: u.name, fecha: new Date().toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }), comentario: $('ql-comment').value.trim() }); saveState(); closeModal('modal-quick-listen'); switchTab('escuchas'); renderCatalog(); renderListens(); showToast('Escucha registrada'); }
-    function renderListens() { populateFilters(); const uFilter = $('f-listen-user').value; const list = state.listens.slice().reverse().filter((l) => !uFilter || l.usuario === uFilter); $('listens-container').innerHTML = list.length ? list.map((l) => `<div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3.5"><div class="text-sm font-bold cursor-pointer" onclick="openAlbumDetail('${escapeHtml(l.albumId)}')">${escapeHtml(l.titulo)} · <span class="artist-link" onclick="event.stopPropagation(); openArtistHub('${escapeHtml(encodeURIComponent(l.artista))}')">${escapeHtml(l.artista)}</span></div><div class="text-xs text-[var(--text-muted)] mt-0.5">👤 ${escapeHtml(l.usuario)} · ${escapeHtml(l.fecha)}</div>${l.comentario ? `<div class="text-xs bg-[var(--surface-alt)] rounded-xl px-3 py-1.5 mt-2">“${escapeHtml(l.comentario)}”</div>` : ''}</div>`).join('') : '<div class="text-sm text-[var(--text-muted)] text-center py-10">Sin escuchas para este filtro.</div>'; }
-    function setFinishFilter(fin) { state.filters.finish = fin; document.querySelectorAll('[data-finish]').forEach((b) => b.classList.toggle('active', b.dataset.finish === fin)); renderConcerts(); }
-    function shortVenueName(venue) { const raw = String(venue || '').trim(); return raw ? (raw.split(',')[0].trim() || raw) : 'Por definir'; }
-    function renderConcerts() { const fin = state.filters.finish; const list = state.concerts.filter((c) => !fin || c.acabado === fin); $('concerts-container').innerHTML = list.length ? list.map((c) => `<article onclick="openConcertBack('${escapeHtml(c.id)}')" class="ticket-card ${c.acabado === 'silver' ? 'ticket-finish-silver' : 'ticket-finish-gold'}"><div class="ticket-art">${c.imagen ? `<img src="${escapeHtml(c.imagen)}" alt="${escapeHtml(c.artista)}" referrerpolicy="no-referrer" />` : ''}<div class="ticket-art-overlay"><div class="ticket-tour">${escapeHtml(c.gira)}</div><div class="ticket-artist">${escapeHtml(c.artista)}</div></div></div><aside class="ticket-stub"><div><div class="stub-label">Venue</div><div class="stub-val line-clamp-3">${escapeHtml(shortVenueName(c.venue))}</div></div><div><div class="stub-label">Fecha</div><div class="stub-val">${escapeHtml(c.fecha || '—')}</div></div><div><div class="stub-label">Hora</div><div class="stub-val">${escapeHtml(c.hora || '—')}</div></div></aside></article>`).join('') : '<div class="text-sm text-[var(--text-muted)] text-center py-10">No hay conciertos con este acabado.</div>'; }
-    function openConcertBack(concertId) { const c = state.concerts.find((x) => x.id === concertId); if (!c) return; const songs = Array.isArray(c.setlist) ? c.setlist : []; $('concert-back-body').innerHTML = `<div class="flex items-center justify-between"><h3 class="text-base font-bold m-0">Reverso del boleto</h3><button onclick="closeModal('modal-concert-back')" class="icon-btn">✕</button></div><div class="ticket-back ${c.acabado === 'silver' ? 'ticket-finish-silver' : 'ticket-finish-gold'} space-y-3"><div class="flex items-start justify-between gap-2"><div><div class="text-[11px] font-bold uppercase tracking-wider text-[var(--ticket-accent)]">${escapeHtml(c.gira)}</div><div class="text-xl font-extrabold mt-0.5"><span class="artist-link" onclick="closeModal('modal-concert-back'); openArtistHub('${escapeHtml(encodeURIComponent(c.artista))}')">${escapeHtml(c.artista)}</span></div></div><span class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--ticket-border)]">${c.acabado === 'silver' ? 'Plateado' : 'Dorado'}</span></div><div class="grid grid-cols-2 gap-2 text-xs bg-[var(--surface)]/70 p-3 rounded-xl border border-[var(--border)]"><div class="col-span-2"><div class="stub-label">Venue</div><div class="stub-val">${escapeHtml(shortVenueName(c.venue))}</div>${c.venue ? `<div class="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">${escapeHtml(c.venue)}</div>` : ''}</div><div><div class="stub-label">Fecha</div><div class="stub-val">${escapeHtml(c.fecha || '—')}</div></div><div><div class="stub-label">Hora</div><div class="stub-val">${escapeHtml(c.hora || '—')}</div></div></div><div class="ticket-back-perforation"></div><div><div class="text-xs font-bold mb-2">Setlist (${songs.length} canciones)</div>${songs.length ? `<ol class="m-0 pl-5 space-y-1.5 text-xs">${songs.map((s) => `<li class="font-medium">${escapeHtml(s)}</li>`).join('')}</ol>` : '<div class="text-xs text-[var(--text-muted)]">Sin canciones registradas.</div>'}</div></div><div class="flex gap-2"><button type="button" onclick="closeModal('modal-concert-back'); openConcertForm(state.concerts.find(x=>x.id==='${c.id}'))" class="flex-1 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">✏️ Editar boleto y setlist</button><button type="button" onclick="deleteConcert('${escapeHtml(c.id)}')" class="px-4 py-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs font-bold">🗑️ Eliminar</button></div>`; openModal('modal-concert-back'); }
-    function openConcertForm(concert) { $('concert-form-title').textContent = concert ? 'Editar concierto' : 'Registrar concierto'; $('c-id').value = concert ? concert.id : ''; $('c-artista').value = concert ? concert.artista : ''; $('c-gira').value = concert ? concert.gira : ''; $('c-venue').value = concert ? concert.venue : ''; $('c-fecha').value = concert ? concert.fecha : ''; $('c-hora').value = concert ? concert.hora : '21:00'; $('c-acabado').value = concert ? concert.acabado : 'gold'; concertPendingImg = concert ? (concert.imagen || '') : ''; $('c-img-url').value = concertPendingImg; $('concert-img-preview').innerHTML = concertPendingImg ? `<img src="${escapeHtml(concertPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : '🎟️'; draftSetlist = concert && Array.isArray(concert.setlist) ? [...concert.setlist] : []; renderDraftSetlist(); openModal('modal-concert-form'); }
-    function renderDraftSetlist() { const box = $('c-setlist-draft'); if (!draftSetlist.length) { box.innerHTML = '<div class="text-[11px] text-[var(--text-muted)]">Añade canciones con el autocompletado o escribe una y pulsa + Añadir.</div>'; return; } box.innerHTML = draftSetlist.map((song, idx) => `<div class="flex items-center justify-between gap-2 bg-[var(--surface)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs"><span class="truncate"><strong>${idx + 1}.</strong> ${escapeHtml(song)}</span><div class="flex items-center gap-1 shrink-0"><button type="button" onclick="moveDraftSong(${idx}, -1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↑</button><button type="button" onclick="moveDraftSong(${idx}, 1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↓</button><button type="button" onclick="removeDraftSong(${idx})" class="px-1.5 py-0.5 rounded text-red-500">✕</button></div></div>`).join(''); }
-    function addSongToDraftSetlist(customTitle) { const val = (customTitle ?? $('c-song-input').value).trim(); if (!val) return; draftSetlist.push(val); $('c-song-input').value = ''; $('song-suggestions').classList.remove('open'); renderDraftSetlist(); }
-    function moveDraftSong(idx, delta) { const target = idx + delta; if (target < 0 || target >= draftSetlist.length) return; const tmp = draftSetlist[idx]; draftSetlist[idx] = draftSetlist[target]; draftSetlist[target] = tmp; renderDraftSetlist(); }
-    function removeDraftSong(idx) { draftSetlist.splice(idx, 1); renderDraftSetlist(); }
-    function handleSongAutocomplete(query) { clearTimeout(songTimer); const box = $('song-suggestions'); const q = query.trim(); if (q.length < 1) { box.classList.remove('open'); return; } const artist = $('c-artista').value.trim(); songTimer = setTimeout(async () => { let items = []; try { const j = await fetchJsonWithJsonpFallback(`https://itunes.apple.com/search?term=${encodeURIComponent(`${artist} ${q}`.trim())}&entity=song&limit=12`); if (j && Array.isArray(j.results)) items = j.results.filter((it) => it && it.trackName).map((it) => ({ title: it.trackName, sub: it.artistName || artist || 'iTunes' })); } catch (e) {} const fallback = FALLBACK_SONGS.filter((s) => s.toLowerCase().includes(q.toLowerCase())).map((s) => ({ title: s, sub: artist || 'Sugerencia' })); const merged = [...items, ...fallback].slice(0, 8); if (!merged.length) { box.classList.remove('open'); return; } box.innerHTML = merged.map((it) => `<div class="autocomplete-item" data-song="${escapeHtml(it.title)}"><strong>${escapeHtml(it.title)}</strong> <span class="text-[var(--text-muted)]">· ${escapeHtml(it.sub)}</span></div>`).join(''); box.classList.add('open'); box.querySelectorAll('.autocomplete-item').forEach((el) => { el.onclick = () => addSongToDraftSetlist(el.dataset.song); }); }, 220); }
-    function handleVenueAutocomplete(query) { clearTimeout(venueTimer); const box = $('venue-suggestions'); const q = query.trim(); if (q.length < 2) { box.classList.remove('open'); return; } venueTimer = setTimeout(async () => { let items = []; try { const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(q)}`); const data = await r.json(); if (Array.isArray(data)) items = data.map((d) => d.display_name); } catch (e) {} if (!items.length) items = FALLBACK_VENUES.filter((v) => v.toLowerCase().includes(q.toLowerCase())); if (!items.length) { box.classList.remove('open'); return; } box.innerHTML = items.map((v) => `<div class="autocomplete-item">${escapeHtml(v)}</div>`).join(''); box.classList.add('open'); box.querySelectorAll('.autocomplete-item').forEach((el) => { el.onclick = () => { $('c-venue').value = el.textContent; box.classList.remove('open'); }; }); }, 300); }
-    async function searchAlbumCovers(mode) { coverSearchMode = mode; const isAlbum = mode === 'album'; const artista = (isAlbum ? $('a-artista').value : $('c-artista').value).trim(), titulo = (isAlbum ? $('a-titulo').value : $('c-gira').value).trim(); if (!artista && !titulo) { showToast('Escribe artista o título/gira primero'); return; } selectedCandidate = null; $('btn-confirm-cover').disabled = true; $('cover-results-grid').innerHTML = ''; openModal('modal-cover-confirm'); const candidates = []; try { const j = await fetchJsonWithJsonpFallback(`https://itunes.apple.com/search?term=${encodeURIComponent(`${artista} ${titulo}`.trim())}&entity=album&limit=10`); if (j && Array.isArray(j.results)) for (const it of j.results) if (it.artworkUrl100) candidates.push({ url: it.artworkUrl100.replace('100x100bb', '600x600bb'), title: it.collectionName || titulo, year: it.releaseDate ? it.releaseDate.slice(0, 4) : '', genre: it.primaryGenreName || '', collectionId: String(it.collectionId || ''), mbid: '' }); } catch (e) {} $('cover-results-grid').innerHTML = candidates.map((c, idx) => `<div data-idx="${idx}" class="cover-opt cursor-pointer rounded-xl border-2 border-[var(--border)] overflow-hidden bg-[var(--surface-alt)]"><img src="${escapeHtml(c.url)}" referrerpolicy="no-referrer" class="w-full aspect-square object-cover" /><div class="p-1.5 text-[11px] truncate font-semibold">${escapeHtml(c.title)}</div></div>`).join(''); $('cover-results-grid').querySelectorAll('.cover-opt').forEach((el) => { el.onclick = () => { $('cover-results-grid').querySelectorAll('.cover-opt').forEach((x) => x.classList.remove('border-[var(--accent)]')); el.classList.add('border-[var(--accent)]'); selectedCandidate = candidates[Number(el.dataset.idx)]; $('btn-confirm-cover').disabled = false; }; }); }
-    async function confirmCoverSelection() { if (!selectedCandidate) return; if (coverSearchMode === 'album') { albumPendingImg = selectedCandidate.url; $('a-portada').value = albumPendingImg; $('a-collection-id').value = selectedCandidate.collectionId || ''; $('album-img-preview').innerHTML = `<img src="${escapeHtml(albumPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />`; closeModal('modal-cover-confirm'); await fetchTracklistAuto(false); } else { concertPendingImg = selectedCandidate.url; $('c-img-url').value = concertPendingImg; $('concert-img-preview').innerHTML = `<img src="${escapeHtml(concertPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />`; closeModal('modal-cover-confirm'); } }
-    function handleAlbumFile(e) { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { albumPendingImg = ev.target.result; $('a-portada').value = albumPendingImg; $('album-img-preview').innerHTML = `<img src="${escapeHtml(albumPendingImg)}" class="w-full h-full object-cover" />`; }; r.readAsDataURL(f); }
-    function handleConcertFile(e) { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { concertPendingImg = ev.target.result; $('c-img-url').value = concertPendingImg; $('concert-img-preview').innerHTML = `<img src="${escapeHtml(concertPendingImg)}" class="w-full h-full object-cover" />`; }; r.readAsDataURL(f); }
-    function deleteConcert(concertId) { const target = state.concerts.find((x) => x.id === concertId); if (!target) return; state.concerts = state.concerts.filter((x) => x.id !== concertId); saveState(); closeModal('modal-concert-back'); renderConcerts(); showToast('Boleto eliminado'); if (typeof pushToSheets === 'function') pushToSheets({ action: 'deleteConcert', sheet: 'Conciertos', id: concertId }); }
-    function saveConcert(e) { e.preventDefault(); const id = $('c-id').value, artista = $('c-artista').value.trim(), gira = $('c-gira').value.trim(); const record = { id: id || ('CON-' + Date.now()), artista, gira, venue: $('c-venue').value.trim(), fecha: $('c-fecha').value, hora: $('c-hora').value, acabado: $('c-acabado').value, imagen: $('c-img-url').value || concertPendingImg || makeArt(artista.slice(0, 7).toUpperCase(), gira.slice(0, 10).toUpperCase(), '#78350f', '#18181b'), setlist: [...draftSetlist] }; if (id) { const idx = state.concerts.findIndex((x) => x.id === id); if (idx > -1) state.concerts[idx] = record; } else state.concerts.unshift(record); saveState(); closeModal('modal-concert-form'); switchTab('conciertos'); renderConcerts(); showToast(id ? 'Boleto actualizado' : 'Boleto guardado'); }
-    function openArtistHub(encodedArtist) { const artist = decodeURIComponent(encodedArtist); const albums = state.albums.filter((a) => a.artista.toLowerCase() === artist.toLowerCase()); const listens = state.listens.filter((l) => l.artista.toLowerCase() === artist.toLowerCase()).slice().reverse(); const concerts = state.concerts.filter((c) => c.artista.toLowerCase() === artist.toLowerCase()); $('artist-hub-body').innerHTML = `<div class="flex items-start justify-between gap-3"><div><div class="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">Perfil unificado · Todo en uno</div><h3 class="text-xl font-extrabold m-0 mt-0.5">${escapeHtml(artist)}</h3><div class="text-xs text-[var(--text-muted)] mt-1">${albums.length} discos · ${listens.length} escuchas · ${concerts.length} conciertos</div></div><button onclick="closeModal('modal-artist-hub')" class="icon-btn">✕</button></div>`; openModal('modal-artist-hub'); }
+    function setFormatFilter(fmt) {
+      state.filters.formato = fmt;
+      document.querySelectorAll('[data-fmt]').forEach((b) => b.classList.toggle('active', b.dataset.fmt === fmt));
+      renderCatalog();
+    }
+    function clearCatalogFilters() {
+      state.filters.formato = '';
+      state.filters.orden = 'recientes';
+      $('f-orden').value = 'recientes';
+      ['artista', 'genero', 'anio', 'edicion', 'estado'].forEach((k) => { state.filters[k] = ''; $('f-' + k).value = ''; });
+      $('search-input').value = '';
+      document.querySelectorAll('[data-fmt]').forEach((b) => b.classList.toggle('active', b.dataset.fmt === ''));
+      renderCatalog();
+    }
+
+    function populateFilters() {
+      const uniq = (arr) => [...new Set(arr.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+      const fill = (id, vals, label) => {
+        const el = $(id);
+        const cur = el.value;
+        el.innerHTML = `<option value="">${label}</option>` + vals.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        el.value = vals.includes(cur) ? cur : '';
+      };
+      fill('f-artista', uniq(state.albums.map((a) => a.artista)), 'Todos');
+      fill('f-genero', uniq(state.albums.map((a) => a.genero)), 'Todos');
+      fill('f-anio', uniq(state.albums.map((a) => a.anio)).reverse(), 'Todos');
+      fill('f-edicion', uniq(state.albums.map((a) => a.edicion)), 'Todas');
+      fill('f-listen-user', uniq(state.listens.map((l) => l.usuario)), 'Todos los usuarios');
+    }
+
+    function renderCatalog() {
+      populateFilters();
+      const q = $('search-input').value.trim().toLowerCase();
+      const fmt = state.filters.formato;
+      const artista = $('f-artista').value;
+      const genero = $('f-genero').value;
+      const anio = $('f-anio').value;
+      const edicion = $('f-edicion').value;
+      const estado = $('f-estado').value;
+      const orden = $('f-orden').value || 'recientes';
+
+      let list = state.albums.filter((a) => {
+        if (fmt && a.formato !== fmt) return false;
+        if (artista && a.artista !== artista) return false;
+        if (genero && a.genero !== genero) return false;
+        if (anio && a.anio !== anio) return false;
+        if (edicion && a.edicion !== edicion) return false;
+        if (estado && a.estado !== estado) return false;
+        const tracksText = (a.tracklist || []).map((t) => t.title).join(' ');
+        if (q && !`${a.titulo} ${a.artista} ${a.edicion} ${a.notas} ${tracksText}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      list = [...list];
+      if (orden === 'artista') list.sort((a, b) => a.artista.localeCompare(b.artista, 'es'));
+      else if (orden === 'titulo') list.sort((a, b) => a.titulo.localeCompare(b.titulo, 'es'));
+      else if (orden === 'anio_desc') list.sort((a, b) => (parseInt(b.anio) || 0) - (parseInt(a.anio) || 0));
+
+      $('catalog-count').textContent = `${list.length} de ${state.albums.length} ítems`;
+      $('listens-count').textContent = `${state.listens.length} escuchas`;
+
+      $('catalog-grid').innerHTML = list.map((a) => {
+        const plays = state.listens.filter((l) => l.albumId === a.id).length;
+        const trackCount = (a.tracklist || []).length;
+        return `
+          <article onclick="openAlbumDetail('${a.id}')" class="cursor-pointer rounded-2xl bg-[var(--surface)] border border-[var(--border)] overflow-hidden">
+            <div class="relative aspect-square bg-[var(--surface-alt)]">
+              <img src="${escapeHtml(a.portada)}" alt="${escapeHtml(a.titulo)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/75 text-white text-[10px] font-bold">${escapeHtml(a.formato)}</span>
+              ${trackCount ? `<span class="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-zinc-200 text-[10px] font-semibold">${trackCount} pistas</span>` : ''}
+              ${plays ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/75 text-amber-400 text-[10px] font-bold">🎧 ${plays}</span>` : ''}
+            </div>
+            <div class="p-3 space-y-1">
+              <div class="text-sm font-bold truncate">${escapeHtml(a.titulo)}</div>
+              <div class="text-xs text-[var(--text-muted)] truncate">${escapeHtml(a.artista)}</div>
+              <div class="flex items-center justify-between text-[11px] text-[var(--text-muted)] pt-0.5">
+                <span>${escapeHtml(a.anio || '—')}</span>
+                <span class="inline-flex items-center gap-1 font-semibold"><span class="w-2 h-2 rounded-full dot-${escapeHtml(a.estado)}"></span>${escapeHtml(a.estado)}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openAlbumForm(album) {
+      $('album-form-title').textContent = album ? 'Editar disco físico' : 'Registrar disco físico';
+      $('a-id').value = album ? album.id : '';
+      $('a-collection-id').value = album ? (album.collectionId || '') : '';
+      $('a-mbid').value = album ? (album.mbid || '') : '';
+      $('a-formato').value = album ? album.formato : 'CD';
+      $('a-estado').value = album ? album.estado : 'Bueno';
+      $('a-titulo').value = album ? album.titulo : '';
+      $('a-artista').value = album ? album.artista : '';
+      $('a-anio').value = album ? album.anio : '';
+      $('a-genero').value = album ? album.genero : '';
+      $('a-edicion').value = album ? album.edicion : '';
+      $('a-notes').value = album ? album.notas : '';
+      albumPendingImg = album ? (album.portada || '') : '';
+      $('a-portada').value = albumPendingImg;
+      $('album-img-preview').innerHTML = albumPendingImg
+        ? `<img src="${escapeHtml(albumPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />`
+        : '💿';
+      draftTracklist = album && Array.isArray(album.tracklist)
+        ? album.tracklist.map((t, i) => ({ trackNumber: t.trackNumber || i + 1, title: t.title, duration: t.duration || '' }))
+        : [];
+      $('tracklist-status').textContent = draftTracklist.length ? `${draftTracklist.length} pistas cargadas` : 'Se carga automáticamente al confirmar portada';
+      renderDraftTracklist();
+      openModal('modal-album-form');
+    }
+
+    function renderDraftTracklist() {
+      const box = $('a-tracklist-draft');
+      if (!draftTracklist.length) {
+        box.innerHTML = '<div class="text-[11px] text-[var(--text-muted)]">Sin pistas todavía. Usa el buscador de portada o agrega manualmente.</div>';
+        return;
+      }
+      box.innerHTML = draftTracklist.map((t, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-[var(--surface)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs">
+          <div class="min-w-0 flex-1 flex items-center gap-2">
+            <span class="text-[var(--text-muted)] font-bold w-5 shrink-0">${idx + 1}.</span>
+            <input type="text" value="${escapeHtml(t.title)}" onchange="updateDraftTrack(${idx}, 'title', this.value)" class="bg-transparent border-none text-xs font-medium w-full outline-none" />
+          </div>
+          <input type="text" value="${escapeHtml(t.duration || '')}" placeholder="--:--" onchange="updateDraftTrack(${idx}, 'duration', this.value)" class="w-12 text-center bg-[var(--surface-alt)] border border-[var(--border)] rounded-lg px-1 py-0.5 text-[11px]" />
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveDraftTrack(${idx}, -1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↑</button>
+            <button type="button" onclick="moveDraftTrack(${idx}, 1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↓</button>
+            <button type="button" onclick="removeDraftTrack(${idx})" class="px-1.5 py-0.5 rounded text-red-500">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addTrackToDraft() {
+      const title = $('a-track-title').value.trim();
+      const duration = $('a-track-dur').value.trim();
+      if (!title) return;
+      draftTracklist.push({ trackNumber: draftTracklist.length + 1, title, duration });
+      $('a-track-title').value = '';
+      $('a-track-dur').value = '';
+      $('tracklist-status').textContent = `${draftTracklist.length} pistas en el tracklist`;
+      renderDraftTracklist();
+    }
+
+    function updateDraftTrack(idx, field, val) {
+      if (!draftTracklist[idx]) return;
+      draftTracklist[idx][field] = val.trim();
+    }
+
+    function moveDraftTrack(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= draftTracklist.length) return;
+      const tmp = draftTracklist[idx];
+      draftTracklist[idx] = draftTracklist[target];
+      draftTracklist[target] = tmp;
+      draftTracklist = draftTracklist.map((t, i) => ({ ...t, trackNumber: i + 1 }));
+      renderDraftTracklist();
+    }
+
+    function removeDraftTrack(idx) {
+      draftTracklist.splice(idx, 1);
+      draftTracklist = draftTracklist.map((t, i) => ({ ...t, trackNumber: i + 1 }));
+      $('tracklist-status').textContent = `${draftTracklist.length} pistas en el tracklist`;
+      renderDraftTracklist();
+    }
+
+    async function fetchTracklistAuto(notify = false) {
+      const collectionId = $('a-collection-id').value.trim();
+      const mbid = $('a-mbid').value.trim();
+      const titulo = $('a-titulo').value.trim();
+      const artista = $('a-artista').value.trim();
+
+      $('tracklist-status').textContent = 'Cargando tracklist automático…';
+      let tracks = [];
+
+      const parseItunesLookup = (j) => {
+        if (!j || !Array.isArray(j.results)) return [];
+        return j.results
+          .filter((row) => row && row.wrapperType === 'track' && row.trackName)
+          .map((row, idx) => ({
+            trackNumber: row.trackNumber || idx + 1,
+            title: row.trackName,
+            duration: formatMs(row.trackTimeMillis)
+          }));
+      };
+
+      // 1. iTunes lookup por collectionId
+      if (collectionId) {
+        try {
+          const j = await fetchJsonWithJsonpFallback(`https://itunes.apple.com/lookup?id=${encodeURIComponent(collectionId)}&entity=song&limit=200`);
+          tracks = parseItunesLookup(j);
+        } catch (e) {}
+      }
+
+      // 2. Búsqueda de álbumes en iTunes (por artista + título, luego solo título)
+      if (!tracks.length && (titulo || artista)) {
+        const queries = [
+          `${artista} ${titulo}`.trim(),
+          titulo,
+          `${titulo} ${artista}`.trim()
+        ].filter(Boolean);
+
+        for (const qTerm of queries) {
+          try {
+            const searchJ = await fetchJsonWithJsonpFallback(`https://itunes.apple.com/search?term=${encodeURIComponent(qTerm)}&entity=album&limit=8`);
+            const albums = Array.isArray(searchJ?.results) ? searchJ.results : [];
+            const artistLower = artista.toLowerCase();
+            albums.sort((a, b) => {
+              const aMatch = artistLower && String(a.artistName || '').toLowerCase().includes(artistLower) ? 0 : 1;
+              const bMatch = artistLower && String(b.artistName || '').toLowerCase().includes(artistLower) ? 0 : 1;
+              return aMatch - bMatch;
+            });
+            for (const alb of albums.slice(0, 3)) {
+              if (!alb.collectionId) continue;
+              const lj = await fetchJsonWithJsonpFallback(`https://itunes.apple.com/lookup?id=${encodeURIComponent(alb.collectionId)}&entity=song&limit=200`);
+              const found = parseItunesLookup(lj);
+              if (found.length) {
+                tracks = found;
+                $('a-collection-id').value = String(alb.collectionId);
+                break;
+              }
+            }
+            if (tracks.length) break;
+          } catch (e) {}
+        }
+      }
+
+      // 3. Respaldo MusicBrainz recordings por mbid o búsqueda de release
+      if (!tracks.length && mbid) {
+        try {
+          const r = await fetch(`https://musicbrainz.org/ws/2/release/${encodeURIComponent(mbid)}?inc=recordings&fmt=json`);
+          const j = await r.json();
+          const media = Array.isArray(j.media) ? j.media : [];
+          for (const m of media) {
+            for (const tr of (m.tracks || [])) {
+              const tTitle = tr.title || (tr.recording && tr.recording.title) || '';
+              if (tTitle) {
+                tracks.push({
+                  trackNumber: tracks.length + 1,
+                  title: tTitle,
+                  duration: formatMs(tr.length || (tr.recording && tr.recording.length))
+                });
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!tracks.length && (titulo || artista)) {
+        try {
+          const qMb = encodeURIComponent(`release:"${titulo}"${artista ? ` AND artist:"${artista}"` : ''}`);
+          const sr = await fetch(`https://musicbrainz.org/ws/2/release/?query=${qMb}&fmt=json&limit=1`);
+          const sj = await sr.json();
+          const relId = sj && sj.releases && sj.releases[0] && sj.releases[0].id;
+          if (relId) {
+            const r = await fetch(`https://musicbrainz.org/ws/2/release/${encodeURIComponent(relId)}?inc=recordings&fmt=json`);
+            const j = await r.json();
+            const media = Array.isArray(j.media) ? j.media : [];
+            for (const m of media) {
+              for (const tr of (m.tracks || [])) {
+                const tTitle = tr.title || (tr.recording && tr.recording.title) || '';
+                if (tTitle) {
+                  tracks.push({
+                    trackNumber: tracks.length + 1,
+                    title: tTitle,
+                    duration: formatMs(tr.length || (tr.recording && tr.recording.length))
+                  });
+                }
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (tracks.length) {
+        draftTracklist = tracks;
+        $('tracklist-status').textContent = `Cargado automáticamente (${tracks.length} pistas)`;
+        renderDraftTracklist();
+        if (notify) showToast(`Tracklist cargado (${tracks.length} pistas)`);
+      } else {
+        $('tracklist-status').textContent = draftTracklist.length
+          ? `Sin cambios en API · Conservando ${draftTracklist.length} pistas`
+          : 'No se encontró tracklist automático; puedes añadirlo manual';
+        if (notify) showToast('No se encontró tracklist automático para este ítem');
+      }
+    }
+
+    function saveAlbum(e) {
+      e.preventDefault();
+      const id = $('a-id').value;
+      const titulo = $('a-titulo').value.trim();
+      const artista = $('a-artista').value.trim();
+      const existing = id ? state.albums.find((x) => x.id === id) : null;
+      const data = {
+        id: id || ('ALB-' + Date.now()),
+        formato: $('a-formato').value,
+        titulo,
+        artista,
+        anio: $('a-anio').value.trim(),
+        genero: $('a-genero').value.trim(),
+        edicion: $('a-edicion').value.trim() || 'Estándar',
+        estado: $('a-estado').value,
+        notas: $('a-notes').value.trim(),
+        collectionId: $('a-collection-id').value.trim(),
+        mbid: $('a-mbid').value.trim(),
+        portada: $('a-portada').value || albumPendingImg || (existing && existing.portada) || makeArt(titulo.slice(0, 8).toUpperCase(), artista.slice(0, 12).toUpperCase(), '#27272a', '#09090b'),
+        tracklist: draftTracklist.map((t, i) => ({ trackNumber: i + 1, title: t.title, duration: t.duration || '' }))
+      };
+      if (id) {
+        const idx = state.albums.findIndex((x) => x.id === id);
+        if (idx > -1) state.albums[idx] = data;
+      } else {
+        state.albums.unshift(data);
+      }
+      saveState();
+      closeModal('modal-album-form');
+      switchTab('catalogo');
+      renderCatalog();
+      showToast(id ? 'Disco y tracklist actualizados' : 'Disco guardado con tracklist');
+    }
+
+    function deleteAlbum(albumId) {
+      state.albums = state.albums.filter((x) => x.id !== albumId);
+      saveState();
+      closeModal('modal-album-detail');
+      renderCatalog();
+      showToast('Disco eliminado');
+    }
+
+    function openAlbumDetail(albumId) {
+      const a = state.albums.find((x) => x.id === albumId);
+      if (!a) return;
+      const listens = state.listens.filter((l) => l.albumId === albumId).slice().reverse();
+      const tracks = Array.isArray(a.tracklist) ? a.tracklist : [];
+      $('album-detail-body').innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex gap-3">
+            <img src="${escapeHtml(a.portada)}" referrerpolicy="no-referrer" class="w-20 h-20 rounded-2xl object-cover border border-[var(--border)] shrink-0" />
+            <div>
+              <div class="text-[11px] font-bold text-[var(--accent)]">${escapeHtml(a.formato)} · ${escapeHtml(a.anio || '—')}</div>
+              <h3 class="text-base font-extrabold m-0">${escapeHtml(a.titulo)}</h3>
+              <div class="text-xs text-[var(--text-muted)] mt-0.5">
+                <span class="artist-link" onclick="closeModal('modal-album-detail'); openArtistHub('${escapeHtml(encodeURIComponent(a.artista))}')">${escapeHtml(a.artista)}</span> · ${escapeHtml(a.estado)}
+              </div>
+              <div class="text-[11px] text-[var(--text-muted)] mt-0.5">${escapeHtml(a.genero || '—')} · ${escapeHtml(a.edicion || 'Estándar')}</div>
+            </div>
+          </div>
+          <button onclick="closeModal('modal-album-detail')" class="icon-btn">✕</button>
+        </div>
+        ${a.notas ? `<p class="text-xs bg-[var(--surface-alt)] p-3 rounded-xl m-0">${escapeHtml(a.notas)}</p>` : ''}
+
+        <!-- Tracklist del álbum -->
+        <div class="rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)] p-3 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold">Tracklist</span>
+            <span class="text-[11px] text-[var(--text-muted)]">${tracks.length} pistas</span>
+          </div>
+          ${tracks.length ? `
+            <ol class="m-0 p-0 list-none divide-y divide-[var(--border)] text-xs">
+              ${tracks.map((t, idx) => `
+                <li class="py-1.5 flex items-center justify-between gap-2">
+                  <span class="truncate"><strong class="text-[var(--text-muted)] mr-1.5">${t.trackNumber || idx + 1}.</strong>${escapeHtml(t.title)}</span>
+                  ${t.duration ? `<span class="text-[11px] text-[var(--text-muted)] shrink-0">${escapeHtml(t.duration)}</span>` : ''}
+                </li>
+              `).join('')}
+            </ol>
+          ` : '<div class="text-xs text-[var(--text-muted)]">Sin tracklist registrado para este álbum.</div>'}
+        </div>
+
+        <form onsubmit="addListen(event, '${a.id}')" class="flex gap-2">
+          <input id="listen-comment" type="text" placeholder="Comentario de escucha (opcional)…" class="input-base text-xs flex-1" />
+          <button class="px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold shrink-0">Escuchado</button>
+        </form>
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold">Historial de escuchas (${listens.length})</div>
+          ${listens.length ? listens.map((l) => `<div class="text-xs bg-[var(--surface-alt)] p-2.5 rounded-xl"><strong>${escapeHtml(l.usuario)}</strong> · <span class="text-[var(--text-muted)]">${escapeHtml(l.fecha)}</span>${l.comentario ? `<div class="mt-0.5">“${escapeHtml(l.comentario)}”</div>` : ''}</div>`).join('') : '<div class="text-xs text-[var(--text-muted)]">Sin escuchas aún.</div>'}
+        </div>
+        <div class="flex gap-2 pt-2 border-t border-[var(--border)]">
+          <button type="button" onclick="closeModal('modal-album-detail'); openAlbumForm(state.albums.find(x=>x.id==='${a.id}'))" class="flex-1 py-2 rounded-xl border border-[var(--border)] text-xs font-semibold">✏️ Editar álbum</button>
+          <button type="button" onclick="deleteAlbum('${a.id}')" class="px-4 py-2 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs font-semibold">🗑️ Eliminar</button>
+        </div>
+      `;
+      openModal('modal-album-detail');
+    }
+
+    function addListen(e, albumId) {
+      e.preventDefault();
+      const a = state.albums.find((x) => x.id === albumId);
+      const u = getActiveUser();
+      state.listens.push({
+        id: 'LIS-' + Date.now(),
+        albumId,
+        titulo: a.titulo,
+        artista: a.artista,
+        usuario: u.name,
+        fecha: new Date().toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        comentario: $('listen-comment').value.trim()
+      });
+      saveState();
+      renderCatalog();
+      renderListens();
+      openAlbumDetail(albumId);
+      showToast('Escucha registrada');
+    }
+
+    function saveQuickListen(e) {
+      e.preventDefault();
+      const albumId = $('ql-album').value;
+      const a = state.albums.find((x) => x.id === albumId);
+      if (!a) return;
+      const u = getActiveUser();
+      state.listens.push({
+        id: 'LIS-' + Date.now(),
+        albumId,
+        titulo: a.titulo,
+        artista: a.artista,
+        usuario: u.name,
+        fecha: new Date().toLocaleString('es-MX', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        comentario: $('ql-comment').value.trim()
+      });
+      saveState();
+      closeModal('modal-quick-listen');
+      switchTab('escuchas');
+      renderCatalog();
+      renderListens();
+      showToast('Escucha registrada');
+    }
+
+    function renderListens() {
+      populateFilters();
+      const uFilter = $('f-listen-user').value;
+      const list = state.listens.slice().reverse().filter((l) => !uFilter || l.usuario === uFilter);
+      $('listens-container').innerHTML = list.length ? list.map((l) => `
+        <div class="rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-3.5">
+          <div class="text-sm font-bold cursor-pointer" onclick="openAlbumDetail('${escapeHtml(l.albumId)}')">
+            ${escapeHtml(l.titulo)} <span class="font-normal text-[var(--text-muted)]">·</span>
+            <span class="artist-link" onclick="event.stopPropagation(); openArtistHub('${escapeHtml(encodeURIComponent(l.artista))}')">${escapeHtml(l.artista)}</span>
+          </div>
+          <div class="text-xs text-[var(--text-muted)] mt-0.5">👤 ${escapeHtml(l.usuario)} · ${escapeHtml(l.fecha)}</div>
+          ${l.comentario ? `<div class="text-xs bg-[var(--surface-alt)] rounded-xl px-3 py-1.5 mt-2">“${escapeHtml(l.comentario)}”</div>` : ''}
+        </div>
+      `).join('') : '<div class="text-sm text-[var(--text-muted)] text-center py-10">Sin escuchas para este filtro.</div>';
+    }
+
+    function setFinishFilter(fin) {
+      state.filters.finish = fin;
+      document.querySelectorAll('[data-finish]').forEach((b) => b.classList.toggle('active', b.dataset.finish === fin));
+      renderConcerts();
+    }
+
+    function formatTicketDate(fecha) {
+      const raw = String(fecha || '').trim();
+      if (!raw) return '—';
+      const isoMatch = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (isoMatch) return isoMatch[1];
+      const d = new Date(raw);
+      if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+      return raw;
+    }
+
+    function formatTicketTime(hora, fecha) {
+      const rawHora = String(hora || '').trim();
+      if (rawHora) {
+        const hm = rawHora.match(/(\d{1,2}:\d{2})/);
+        if (hm) return hm[1];
+        return rawHora;
+      }
+      const rawFecha = String(fecha || '').trim();
+      const isoTime = rawFecha.match(/T(\d{2}:\d{2})/);
+      if (isoTime && isoTime[1] !== '06:00' && isoTime[1] !== '00:00') return isoTime[1];
+      return '—';
+    }
+
+    function shortVenueName(venue) {
+      const raw = String(venue || '').trim();
+      if (!raw) return 'Por definir';
+      const firstPart = raw.split(',')[0].trim();
+      return firstPart || raw;
+    }
+
+    function renderConcerts() {
+      const fin = state.filters.finish;
+      const list = state.concerts.filter((c) => !fin || c.acabado === fin);
+      $('concerts-container').innerHTML = list.length ? list.map((c) => {
+        const cls = c.acabado === 'silver' ? 'ticket-finish-silver' : 'ticket-finish-gold';
+        const imgHtml = c.imagen ? `<img src="${escapeHtml(c.imagen)}" alt="${escapeHtml(c.artista)}" referrerpolicy="no-referrer" />` : '';
+        return `
+          <article onclick="openConcertBack('${escapeHtml(c.id)}')" class="ticket-card ${cls}">
+            <div class="ticket-art">
+              ${imgHtml}
+              <div class="ticket-art-overlay">
+                <div class="ticket-tour">${escapeHtml(c.gira)}</div>
+                <div class="ticket-artist">${escapeHtml(c.artista)}</div>
+              </div>
+            </div>
+            <aside class="ticket-stub">
+              <div class="min-w-0">
+                <div class="stub-label">Venue</div>
+                <div class="stub-val line-clamp-2 leading-tight">${escapeHtml(shortVenueName(c.venue))}</div>
+              </div>
+              <div class="space-y-1.5 pt-1 border-t border-[var(--border)]/70">
+                <div class="min-w-0">
+                  <div class="stub-label">Fecha</div>
+                  <div class="stub-val whitespace-nowrap text-[11px]">${escapeHtml(formatTicketDate(c.fecha))}</div>
+                </div>
+                <div class="min-w-0">
+                  <div class="stub-label">Hora</div>
+                  <div class="stub-val whitespace-nowrap text-[11px]">${escapeHtml(formatTicketTime(c.hora, c.fecha))}</div>
+                </div>
+              </div>
+            </aside>
+          </article>
+        `;
+      }).join('') : '<div class="text-sm text-[var(--text-muted)] text-center py-10">No hay conciertos con este acabado.</div>';
+    }
+
+    function openConcertBack(concertId) {
+      const c = state.concerts.find((x) => x.id === concertId);
+      if (!c) return;
+      const cls = c.acabado === 'silver' ? 'ticket-finish-silver' : 'ticket-finish-gold';
+      const songs = Array.isArray(c.setlist) ? c.setlist : [];
+      $('concert-back-body').innerHTML = `
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold m-0">Reverso del boleto</h3>
+          <button onclick="closeModal('modal-concert-back')" class="icon-btn">✕</button>
+        </div>
+        <div class="ticket-back ${cls} space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--ticket-accent)]">${escapeHtml(c.gira)}</div>
+              <div class="text-xl font-extrabold mt-0.5">
+                <span class="artist-link" onclick="closeModal('modal-concert-back'); openArtistHub('${escapeHtml(encodeURIComponent(c.artista))}')">${escapeHtml(c.artista)}</span>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[var(--ticket-border)]">${c.acabado === 'silver' ? 'Plateado' : 'Dorado'}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs bg-[var(--surface)]/70 p-3 rounded-xl border border-[var(--border)]">
+            <div class="col-span-2">
+              <div class="stub-label">Venue</div>
+              <div class="stub-val">${escapeHtml(shortVenueName(c.venue))}</div>
+              ${c.venue ? `<div class="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">${escapeHtml(c.venue)}</div>` : ''}
+            </div>
+            <div><div class="stub-label">Fecha</div><div class="stub-val">${escapeHtml(formatTicketDate(c.fecha))}</div></div>
+            <div><div class="stub-label">Hora</div><div class="stub-val">${escapeHtml(formatTicketTime(c.hora, c.fecha))}</div></div>
+          </div>
+          <div class="ticket-back-perforation"></div>
+          <div>
+            <div class="text-xs font-bold mb-2">Setlist (${songs.length} canciones)</div>
+            ${songs.length ? `
+              <ol class="m-0 pl-5 space-y-1.5 text-xs">
+                ${songs.map((s) => `<li class="font-medium">${escapeHtml(s)}</li>`).join('')}
+              </ol>
+            ` : '<div class="text-xs text-[var(--text-muted)]">Sin canciones registradas en el setlist.</div>'}
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('modal-concert-back'); openConcertForm(state.concerts.find(x=>x.id==='${c.id}'))" class="flex-1 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] text-xs font-bold">✏️ Editar boleto y setlist</button>
+          <button type="button" onclick="deleteConcert('${escapeHtml(c.id)}')" class="px-4 py-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs font-bold">🗑️ Eliminar</button>
+        </div>
+      `;
+      openModal('modal-concert-back');
+    }
+
+    function openConcertForm(concert) {
+      $('concert-form-title').textContent = concert ? 'Editar concierto' : 'Registrar concierto';
+      $('c-id').value = concert ? concert.id : '';
+      $('c-artista').value = concert ? concert.artista : '';
+      $('c-gira').value = concert ? concert.gira : '';
+      $('c-venue').value = concert ? concert.venue : '';
+      $('c-fecha').value = concert ? concert.fecha : '';
+      $('c-hora').value = concert ? concert.hora : '21:00';
+      $('c-acabado').value = concert ? concert.acabado : 'gold';
+      concertPendingImg = concert ? (concert.imagen || '') : '';
+      $('c-img-url').value = concertPendingImg;
+      $('concert-img-preview').innerHTML = concertPendingImg ? `<img src="${escapeHtml(concertPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />` : '🎟️';
+      draftSetlist = concert && Array.isArray(concert.setlist) ? [...concert.setlist] : [];
+      renderDraftSetlist();
+      openModal('modal-concert-form');
+    }
+
+    function renderDraftSetlist() {
+      const box = $('c-setlist-draft');
+      if (!draftSetlist.length) {
+        box.innerHTML = '<div class="text-[11px] text-[var(--text-muted)]">Añade canciones con el autocompletado o escribe una y pulsa + Añadir.</div>';
+        return;
+      }
+      box.innerHTML = draftSetlist.map((song, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-[var(--surface)] border border-[var(--border)] rounded-xl px-2.5 py-1.5 text-xs">
+          <span class="truncate"><strong>${idx + 1}.</strong> ${escapeHtml(song)}</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveDraftSong(${idx}, -1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↑</button>
+            <button type="button" onclick="moveDraftSong(${idx}, 1)" class="px-1.5 py-0.5 rounded border border-[var(--border)]">↓</button>
+            <button type="button" onclick="removeDraftSong(${idx})" class="px-1.5 py-0.5 rounded text-red-500">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addSongToDraftSetlist(customTitle) {
+      const val = (customTitle ?? $('c-song-input').value).trim();
+      if (!val) return;
+      draftSetlist.push(val);
+      $('c-song-input').value = '';
+      $('song-suggestions').classList.remove('open');
+      renderDraftSetlist();
+    }
+
+    function moveDraftSong(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= draftSetlist.length) return;
+      const tmp = draftSetlist[idx];
+      draftSetlist[idx] = draftSetlist[target];
+      draftSetlist[target] = tmp;
+      renderDraftSetlist();
+    }
+
+    function removeDraftSong(idx) {
+      draftSetlist.splice(idx, 1);
+      renderDraftSetlist();
+    }
+
+    function jsonpRequest(url, timeoutMs = 6000) {
+      return new Promise((resolve, reject) => {
+        const cbName = 'fonotecJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        const sep = url.indexOf('?') > -1 ? '&' : '?';
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('JSONP timeout'));
+        }, timeoutMs);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        }
+
+        window[cbName] = (data) => {
+          cleanup();
+          resolve(data);
+        };
+        script.onerror = () => {
+          cleanup();
+          reject(new Error('JSONP load error'));
+        };
+        script.src = url + sep + 'callback=' + cbName;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function fetchJsonWithJsonpFallback(url) {
+      try {
+        const r = await fetch(url);
+        if (r.ok) return await r.json();
+      } catch (e) {}
+      return await jsonpRequest(url);
+    }
+
+    function handleSongAutocomplete(query) {
+      clearTimeout(songTimer);
+      const box = $('song-suggestions');
+      const q = query.trim();
+      if (q.length < 1) { box.classList.remove('open'); return; }
+      const artist = $('c-artista').value.trim();
+      songTimer = setTimeout(async () => {
+        let items = [];
+        const qLower = q.toLowerCase();
+
+        // 0. Sugerencias inmediatas del catálogo y setlists locales
+        const localTracks = [];
+        (state.albums || []).forEach((a) => {
+          if (!artist || a.artista.toLowerCase().includes(artist.toLowerCase())) {
+            (a.tracklist || []).forEach((t) => {
+              if ((t.title || '').toLowerCase().includes(qLower)) {
+                localTracks.push({ title: t.title, sub: `${a.artista} · ${a.titulo}` });
+              }
+            });
+          }
+        });
+
+        // 1. iTunes Search API (fetch + JSONP fallback)
+        try {
+          const term = `${artist} ${q}`.trim();
+          const url = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=12`;
+          const j = await fetchJsonWithJsonpFallback(url);
+          if (j && Array.isArray(j.results)) {
+            const artistLower = artist.toLowerCase();
+            const mapped = j.results
+              .filter((it) => it && it.trackName)
+              .map((it) => ({
+                title: it.trackName,
+                sub: it.artistName || artist || 'iTunes',
+                _prio: artistLower && String(it.artistName || '').toLowerCase().includes(artistLower) ? 0 : 1
+              }));
+            mapped.sort((a, b) => a._prio - b._prio);
+            items = mapped;
+          }
+        } catch (e) {}
+
+        // 2. Respaldo MusicBrainz recordings
+        if (!items.length) {
+          try {
+            const mbQuery = artist ? `recording:"${q}" AND artist:"${artist}"` : `recording:"${q}"`;
+            const mbR = await fetch(`https://musicbrainz.org/ws/2/recording/?query=${encodeURIComponent(mbQuery)}&fmt=json&limit=8`);
+            const mbJ = await mbR.json();
+            if (mbJ && Array.isArray(mbJ.recordings)) {
+              items = mbJ.recordings.map((rec) => ({
+                title: rec.title,
+                sub: (rec['artist-credit'] && rec['artist-credit'][0] && rec['artist-credit'][0].name) || artist || 'MusicBrainz'
+              }));
+            }
+          } catch (e) {}
+        }
+
+        // 3. Combinar locales + fallback
+        const fallback = FALLBACK_SONGS
+          .filter((s) => s.toLowerCase().includes(qLower))
+          .map((s) => ({ title: s, sub: artist || 'Sugerencia' }));
+
+        const merged = [];
+        const seen = new Set();
+        for (const it of [...localTracks, ...items, ...fallback]) {
+          const key = `${it.title.toLowerCase()}|${it.sub.toLowerCase()}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          merged.push(it);
+          if (merged.length >= 8) break;
+        }
+
+        if (!merged.length) { box.classList.remove('open'); return; }
+        box.innerHTML = merged.map((it) => `<div class="autocomplete-item" data-song="${escapeHtml(it.title)}"><strong>${escapeHtml(it.title)}</strong> <span class="text-[var(--text-muted)]">· ${escapeHtml(it.sub)}</span></div>`).join('');
+        box.classList.add('open');
+        box.querySelectorAll('.autocomplete-item').forEach((el) => {
+          el.onclick = () => addSongToDraftSetlist(el.dataset.song);
+        });
+      }, 220);
+    }
+
+    function handleVenueAutocomplete(query) {
+      clearTimeout(venueTimer);
+      const box = $('venue-suggestions');
+      const q = query.trim();
+      if (q.length < 2) { box.classList.remove('open'); return; }
+      venueTimer = setTimeout(async () => {
+        let items = [];
+        try {
+          const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(q)}`);
+          const data = await r.json();
+          if (Array.isArray(data)) items = data.map((d) => d.display_name);
+        } catch (e) {}
+        if (!items.length) {
+          items = FALLBACK_VENUES.filter((v) => v.toLowerCase().includes(q.toLowerCase()));
+        }
+        if (!items.length) { box.classList.remove('open'); return; }
+        box.innerHTML = items.map((v) => `<div class="autocomplete-item">${escapeHtml(v)}</div>`).join('');
+        box.classList.add('open');
+        box.querySelectorAll('.autocomplete-item').forEach((el) => {
+          el.onclick = () => { $('c-venue').value = el.textContent; box.classList.remove('open'); };
+        });
+      }, 300);
+    }
+
+    async function searchAlbumCovers(mode) {
+      coverSearchMode = mode;
+      const isAlbum = mode === 'album';
+      const artista = (isAlbum ? $('a-artista').value : $('c-artista').value).trim();
+      const titulo = (isAlbum ? $('a-titulo').value : $('c-gira').value).trim();
+      if (!artista && !titulo) { showToast('Escribe artista o título/gira primero'); return; }
+
+      selectedCandidate = null;
+      $('btn-confirm-cover').disabled = true;
+      $('cover-search-status').textContent = `Buscando para "${artista} ${titulo}"…`;
+      $('cover-results-grid').innerHTML = '';
+      openModal('modal-cover-confirm');
+
+      const candidates = [];
+      try {
+        const j = await fetchJsonWithJsonpFallback(`https://itunes.apple.com/search?term=${encodeURIComponent(`${artista} ${titulo}`.trim())}&entity=album&limit=10`);
+        if (j && Array.isArray(j.results)) {
+          for (const it of j.results) {
+            if (it.artworkUrl100) {
+              candidates.push({
+                url: it.artworkUrl100.replace('100x100bb', '600x600bb'),
+                title: it.collectionName || titulo,
+                year: it.releaseDate ? it.releaseDate.slice(0, 4) : '',
+                genre: it.primaryGenreName || '',
+                collectionId: String(it.collectionId || ''),
+                mbid: ''
+              });
+            }
+          }
+        }
+      } catch (e) {}
+
+      if (candidates.length < 2) {
+        try {
+          const mbR = await fetch(`https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(`release:"${titulo}" AND artist:"${artista}"`)}&fmt=json&limit=4`);
+          const mbJ = await mbR.json();
+          if (mbJ && Array.isArray(mbJ.releases)) {
+            for (const rel of mbJ.releases) {
+              candidates.push({
+                url: `https://coverartarchive.org/release/${rel.id}/front-500`,
+                title: rel.title || titulo,
+                year: rel.date ? rel.date.slice(0, 4) : '',
+                genre: '',
+                collectionId: '',
+                mbid: rel.id || ''
+              });
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!candidates.length) {
+        candidates.push(
+          { url: makeArt((artista || 'LIVE').slice(0, 7).toUpperCase(), 'GOLD', '#92400e', '#18181b'), title: titulo || 'Edición', year: '', genre: '', collectionId: '', mbid: '' },
+          { url: makeArt((artista || 'LIVE').slice(0, 7).toUpperCase(), 'SILVER', '#475569', '#09090b'), title: titulo || 'Edición', year: '', genre: '', collectionId: '', mbid: '' }
+        );
+      }
+
+      $('cover-search-status').textContent = isAlbum
+        ? 'Confirma la portada (se cargará el tracklist automáticamente):'
+        : 'Confirma la imagen para el boleto:';
+      $('cover-results-grid').innerHTML = candidates.map((c, idx) => `
+        <div data-idx="${idx}" class="cover-opt cursor-pointer rounded-xl border-2 border-[var(--border)] overflow-hidden bg-[var(--surface-alt)]">
+          <img src="${escapeHtml(c.url)}" referrerpolicy="no-referrer" onerror="this.closest('.cover-opt').style.display='none';" class="w-full aspect-square object-cover" />
+          <div class="p-1.5 text-[11px] truncate font-semibold">${escapeHtml(c.title)} ${c.year ? `· ${escapeHtml(c.year)}` : ''}</div>
+        </div>
+      `).join('');
+
+      $('cover-results-grid').querySelectorAll('.cover-opt').forEach((el) => {
+        el.onclick = () => {
+          $('cover-results-grid').querySelectorAll('.cover-opt').forEach((x) => x.classList.remove('border-[var(--accent)]'));
+          el.classList.add('border-[var(--accent)]');
+          selectedCandidate = candidates[Number(el.dataset.idx)];
+          $('btn-confirm-cover').disabled = false;
+        };
+      });
+    }
+
+    async function confirmCoverSelection() {
+      if (!selectedCandidate) return;
+      if (coverSearchMode === 'album') {
+        albumPendingImg = selectedCandidate.url;
+        $('a-portada').value = albumPendingImg;
+        $('a-collection-id').value = selectedCandidate.collectionId || '';
+        $('a-mbid').value = selectedCandidate.mbid || '';
+        if (!$('a-anio').value && selectedCandidate.year) $('a-anio').value = selectedCandidate.year;
+        if (!$('a-genero').value && selectedCandidate.genre) $('a-genero').value = selectedCandidate.genre;
+        $('album-img-preview').innerHTML = `<img src="${escapeHtml(albumPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />`;
+        closeModal('modal-cover-confirm');
+        showToast('Portada confirmada · Cargando tracklist…');
+        await fetchTracklistAuto(false);
+      } else {
+        concertPendingImg = selectedCandidate.url;
+        $('c-img-url').value = concertPendingImg;
+        $('concert-img-preview').innerHTML = `<img src="${escapeHtml(concertPendingImg)}" referrerpolicy="no-referrer" class="w-full h-full object-cover" />`;
+        closeModal('modal-cover-confirm');
+        showToast('Imagen confirmada');
+      }
+    }
+
+    function handleAlbumFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        albumPendingImg = ev.target.result;
+        $('a-portada').value = albumPendingImg;
+        $('album-img-preview').innerHTML = `<img src="${escapeHtml(albumPendingImg)}" class="w-full h-full object-cover" />`;
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function handleConcertFile(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        concertPendingImg = ev.target.result;
+        $('c-img-url').value = concertPendingImg;
+        $('concert-img-preview').innerHTML = `<img src="${escapeHtml(concertPendingImg)}" class="w-full h-full object-cover" />`;
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function deleteConcert(concertId) {
+      const target = state.concerts.find((x) => x.id === concertId);
+      if (!target) return;
+      state.concerts = state.concerts.filter((x) => x.id !== concertId);
+      saveState();
+      closeModal('modal-concert-back');
+      renderConcerts();
+      showToast('Boleto eliminado');
+      if (typeof pushToSheets === 'function') {
+        pushToSheets({ action: 'deleteConcert', sheet: 'Conciertos', id: concertId });
+      }
+    }
+
+    function saveConcert(e) {
+      e.preventDefault();
+      const id = $('c-id').value;
+      const artista = $('c-artista').value.trim();
+      const gira = $('c-gira').value.trim();
+      const record = {
+        id: id || ('CON-' + Date.now()),
+        artista,
+        gira,
+        venue: $('c-venue').value.trim(),
+        fecha: $('c-fecha').value,
+        hora: $('c-hora').value,
+        acabado: $('c-acabado').value,
+        imagen: $('c-img-url').value || concertPendingImg || makeArt(artista.slice(0, 7).toUpperCase(), gira.slice(0, 10).toUpperCase(), '#78350f', '#18181b'),
+        setlist: [...draftSetlist]
+      };
+      if (id) {
+        const idx = state.concerts.findIndex((x) => x.id === id);
+        if (idx > -1) state.concerts[idx] = record;
+      } else {
+        state.concerts.unshift(record);
+      }
+      saveState();
+      closeModal('modal-concert-form');
+      switchTab('conciertos');
+      renderConcerts();
+      showToast(id ? 'Boleto actualizado' : 'Boleto guardado');
+    }
+
+    /* ==================== HUB / PERFIL UNIFICADO POR ARTISTA ==================== */
+    function openArtistHub(encodedArtist) {
+      const artist = decodeURIComponent(encodedArtist);
+      const albums = state.albums.filter((a) => a.artista.toLowerCase() === artist.toLowerCase());
+      const listens = state.listens.filter((l) => l.artista.toLowerCase() === artist.toLowerCase()).slice().reverse();
+      const concerts = state.concerts.filter((c) => c.artista.toLowerCase() === artist.toLowerCase());
+
+      $('artist-hub-body').innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">Perfil unificado · Todo en uno</div>
+            <h3 class="text-xl font-extrabold m-0 mt-0.5">${escapeHtml(artist)}</h3>
+            <div class="text-xs text-[var(--text-muted)] mt-1">${albums.length} discos · ${listens.length} escuchas · ${concerts.length} conciertos</div>
+          </div>
+          <button onclick="closeModal('modal-artist-hub')" class="icon-btn">✕</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold">💿 Discos en el catálogo</div>
+          ${albums.length ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${albums.map((a) => `
+                <button type="button" onclick="closeModal('modal-artist-hub'); openAlbumDetail('${escapeHtml(a.id)}')" class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center gap-2.5 text-left">
+                  <img src="${escapeHtml(a.portada)}" referrerpolicy="no-referrer" class="w-11 h-11 rounded-lg object-cover shrink-0" />
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold truncate">${escapeHtml(a.titulo)}</div>
+                    <div class="text-[10px] text-[var(--text-muted)]">${escapeHtml(a.formato)} · ${escapeHtml(a.anio || '—')} · ${(a.tracklist || []).length} pistas</div>
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          ` : '<div class="text-xs text-[var(--text-muted)]">Sin discos registrados.</div>'}
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold">🎟️ Conciertos registrados</div>
+          ${concerts.length ? concerts.map((c) => `
+            <button type="button" onclick="closeModal('modal-artist-hub'); openConcertBack('${escapeHtml(c.id)}')" class="w-full p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] flex items-center justify-between text-left">
+              <div>
+                <div class="text-xs font-bold">${escapeHtml(c.gira)}</div>
+                <div class="text-[11px] text-[var(--text-muted)]">${escapeHtml(c.venue || '—')} · ${escapeHtml(c.fecha || '—')} · ${(c.setlist || []).length} temas</div>
+              </div>
+              <span class="text-xs text-[var(--accent)] font-bold">Ver boleto →</span>
+            </button>
+          `).join('') : '<div class="text-xs text-[var(--text-muted)]">Sin conciertos registrados.</div>'}
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold">🎧 Historial de escuchas</div>
+          ${listens.length ? listens.map((l) => `
+            <div class="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-xs">
+              <strong>${escapeHtml(l.titulo)}</strong> · <span class="text-[var(--text-muted)]">${escapeHtml(l.usuario)} · ${escapeHtml(l.fecha)}</span>
+              ${l.comentario ? `<div class="mt-0.5 text-[var(--text-muted)]">“${escapeHtml(l.comentario)}”</div>` : ''}
+            </div>
+          `).join('') : '<div class="text-xs text-[var(--text-muted)]">Sin escuchas registradas.</div>'}
+        </div>
+      `;
+      openModal('modal-artist-hub');
+    }
 
     $('btn-theme').onclick = () => applyTheme(state.theme === 'dark' ? 'light' : 'dark');
-    $('btn-reset-demo').onclick = () => { state = createSeedData(); saveState(); initUi(); showToast('Datos de ejemplo restaurados'); };
+    $('btn-reset-demo').onclick = () => {
+      state = createSeedData();
+      saveState();
+      initUi();
+      syncFromSheets(false);
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+      showToast('Datos de ejemplo restaurados');
+    };
     $('btn-user').onclick = () => {
       const u = getActiveUser();
       const box = $('google-account-body');
       if (u.email) {
-        box.innerHTML = `<div class="p-3.5 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)]"><div class="text-sm font-bold">${escapeHtml(u.name)}</div><div class="text-xs text-[var(--text-muted)]">${escapeHtml(u.email)}</div></div><button type="button" id="btn-google-logout" class="w-full py-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs font-bold">Cerrar sesión de Google</button>`;
-        $('btn-google-logout').onclick = () => { state.googleUser = null; saveState(); updateUserChip(); closeModal('modal-user'); showToast('Sesión cerrada'); };
+        box.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-[var(--surface-alt)] border border-[var(--border)]">
+            <div class="text-sm font-bold">${escapeHtml(u.name)}</div>
+            <div class="text-xs text-[var(--text-muted)]">${escapeHtml(u.email)}</div>
+          </div>
+          <button type="button" id="btn-google-logout" class="w-full py-2.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs font-bold">Cerrar sesión de Google</button>
+        `;
+        $('btn-google-logout').onclick = () => {
+          state.googleUser = null;
+          saveState();
+          updateUserChip();
+          closeModal('modal-user');
+          showToast('Sesión cerrada');
+        };
       } else {
-        box.innerHTML = `<p class="text-xs text-[var(--text-muted)] m-0">Inicia sesión con la cuenta de Google autorizada para sincronizar tu acervo.</p><div id="gsi-signin-btn" class="flex justify-center min-h-[44px]"></div>`;
+        box.innerHTML = `
+          <p class="text-xs text-[var(--text-muted)] m-0">Inicia sesión con la cuenta de Google autorizada para sincronizar tu acervo.</p>
+          <div id="gsi-signin-btn" class="flex justify-center min-h-[44px]"></div>
+        `;
         if (window.google && google.accounts && google.accounts.id) {
-          google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential, auto_select: false });
-          google.accounts.id.renderButton($('gsi-signin-btn'), { theme: state.theme === 'dark' ? 'filled_black' : 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'es' });
+          google.accounts.id.initialize({
+            client_id: GOOGLE_CLIENT_ID,
+            callback: handleGoogleCredential,
+            auto_select: false
+          });
+          google.accounts.id.renderButton($('gsi-signin-btn'), {
+            theme: state.theme === 'dark' ? 'filled_black' : 'outline',
+            size: 'large',
+            shape: 'pill',
+            text: 'signin_with',
+            locale: 'es'
+          });
+        } else {
+          $('gsi-signin-btn').innerHTML = '<span class="text-xs text-[var(--text-muted)]">Cargando acceso de Google…</span>';
         }
       }
       openModal('modal-user');
@@ -649,13 +2007,10 @@
     }
 
     initUi();
-    window.addEventListener('load', () => {
-      if (window.google && google.accounts && google.accounts.id) {
-        try {
-          google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential, auto_select: false });
-        } catch (e) {}
-      }
-    });
+
+
+
+    /* ================= RECONEXIÓN CON GOOGLE SHEETS / APPS SCRIPT ================= */
 
     async function syncFromSheets(silent = false) {
       if ($('sync-status')) $('sync-status').textContent = 'Sincronizando…';
@@ -663,7 +2018,7 @@
         const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now(), { cache: 'no-store' });
         const data = await res.json();
         if (!data || !data.ok) {
-          if ($('sync-status')) $('sync-status').textContent = 'Sin conexión con Sheets (caché local)';
+          if ($('sync-status')) $('sync-status').textContent = 'Sin conexión con Sheets';
           return;
         }
 
@@ -689,7 +2044,7 @@
           });
         }
 
-        if (Array.isArray(data.escuchas)) {
+        if (Array.isArray(data.escuchas) && data.escuchas.length) {
           state.listens = data.escuchas.map((row) => ({
             id: row.ID_Escucha || ('LIS-' + Math.random().toString(36).slice(2, 8)),
             albumId: row.ID_Album || '',
@@ -702,10 +2057,11 @@
         }
 
         if (Array.isArray(data.conciertos)) {
-          state.concerts = data.conciertos.map((row) => {
+          state.conciertos = data.conciertos.map((row) => {
             let parsedSetlist = [];
-            if (Array.isArray(row.Setlist)) parsedSetlist = row.Setlist;
-            else if (typeof row.Setlist === 'string' && row.Setlist.trim()) {
+            if (Array.isArray(row.Setlist)) {
+              parsedSetlist = row.Setlist;
+            } else if (typeof row.Setlist === 'string' && row.Setlist.trim()) {
               try {
                 const j = JSON.parse(row.Setlist);
                 parsedSetlist = Array.isArray(j) ? j : row.Setlist.split('|').map((s) => s.trim()).filter(Boolean);
@@ -726,54 +2082,134 @@
             };
           });
           renderConcerts();
-        } else if ($('sync-status')) {
-          $('sync-status').textContent = 'Sheets sin pestaña Conciertos (local)';
         }
 
         saveState();
         renderCatalog();
         renderListens();
-        if (Array.isArray(data.conciertos) && $('sync-status')) {
-          $('sync-status').textContent = 'Sincronizado con Google Sheets';
-        }
+        if ($('sync-status')) $('sync-status').textContent = 'Sincronizado con Google Sheets';
         if (!silent) showToast('Sincronizado con Google Sheets');
       } catch (err) {
         console.warn('Sheets sync fallback:', err);
-        if ($('sync-status')) $('sync-status').textContent = 'Error al sincronizar · Modo local';
       }
     }
 
     async function pushToSheets(payload) {
       const u = getActiveUser();
-      if (!u.email) showToast('Inicia sesión con Google para guardar en Sheets');
       try {
         const res = await fetch(APPS_SCRIPT_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(Object.assign({}, payload, { idToken: u.idToken, userEmail: u.email, userName: u.name }))
+          body: JSON.stringify(Object.assign({}, payload, {
+            idToken: u.idToken,
+            userEmail: u.email,
+            userName: u.name
+          }))
         });
         const data = await res.json();
-        if (data && data.ok) await syncFromSheets(true);
+        if (data && data.ok) {
+          await syncFromSheets(true);
+        }
       } catch (err) {
         console.warn('Sheets push fallback:', err);
       }
     }
 
     const _origSaveAlbum = saveAlbum;
-    saveAlbum = function(e) { _origSaveAlbum(e); const isEdit = Boolean($('a-id').value); const itemObj = isEdit ? state.albums.find((x) => x.id === $('a-id').value) : state.albums[0]; if (itemObj) pushToSheets({ action: isEdit ? 'updateAlbum' : 'addAlbum', item: { ID: itemObj.id, Formato: itemObj.formato, Portada_URL: itemObj.portada, Titulo: itemObj.titulo, Artista: itemObj.artista, 'Año': itemObj.anio, Edicion: itemObj.edicion, Genero: itemObj.genero, Estado_Fisico: itemObj.estado, Notas: itemObj.notas } }); };
-    const _origSaveQuickListen = saveQuickListen;
-    saveQuickListen = function(e) { _origSaveQuickListen(e); const last = state.listens[state.listens.length - 1]; if (last) pushToSheets({ action: 'addListen', listen: { ID_Album: last.albumId, Titulo_Album: last.titulo, Artista: last.artista, Comentario: last.comentario } }); };
-    const _origAddListen = addListen;
-    addListen = function(e, albumId) { _origAddListen(e, albumId); const last = state.listens[state.listens.length - 1]; if (last) pushToSheets({ action: 'addListen', listen: { ID_Album: last.albumId, Titulo_Album: last.titulo, Artista: last.artista, Comentario: last.comentario } }); };
-    const _origSaveConcert = saveConcert;
-    saveConcert = function(e) { const idBefore = $('c-id').value; const isEdit = Boolean(idBefore); _origSaveConcert(e); const record = idBefore ? state.concerts.find((x) => x.id === idBefore) : state.concerts[0]; if (record) pushToSheets({ action: isEdit ? 'updateConcert' : 'addConcert', sheet: 'Conciertos', concert: { ID_Concierto: record.id, Artista: record.artista, Gira: record.gira, Venue: record.venue, Fecha: record.fecha, Hora: record.hora, Acabado: record.acabado, Imagen_URL: record.imagen, Setlist: JSON.stringify(record.setlist || []) } }); };
-    const _origDeleteAlbum = deleteAlbum;
-    deleteAlbum = function(albumId) { _origDeleteAlbum(albumId); pushToSheets({ action: 'deleteAlbum', id: albumId }); };
+    saveAlbum = function(e) {
+      _origSaveAlbum(e);
+      const isEdit = Boolean($('a-id').value);
+      const latest = state.albums[0];
+      const edited = state.albums.find((x) => x.id === $('a-id').value);
+      const itemObj = isEdit && edited ? edited : latest;
+      if (itemObj) {
+        pushToSheets({
+          action: isEdit ? 'updateAlbum' : 'addAlbum',
+          item: {
+            ID: itemObj.id,
+            Formato: itemObj.formato,
+            Portada_URL: itemObj.portada,
+            Titulo: itemObj.titulo,
+            Artista: itemObj.artista,
+            'Año': itemObj.anio,
+            Edicion: itemObj.edicion,
+            Genero: itemObj.genero,
+            Estado_Fisico: itemObj.estado,
+            Notas: itemObj.notas
+          }
+        });
+      }
+    };
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-    }
-    syncFromSheets(true);
+    const _origSaveQuickListen = saveQuickListen;
+    saveQuickListen = function(e) {
+      _origSaveQuickListen(e);
+      const last = state.listens[state.listens.length - 1];
+      if (last) {
+        pushToSheets({
+          action: 'addListen',
+          listen: {
+            ID_Album: last.albumId,
+            Titulo_Album: last.titulo,
+            Artista: last.artista,
+            Comentario: last.comentario
+          }
+        });
+      }
+    };
+
+    const _origAddListen = addListen;
+    addListen = function(e, albumId) {
+      _origAddListen(e, albumId);
+      const last = state.listens[state.listens.length - 1];
+      if (last) {
+        pushToSheets({
+          action: 'addListen',
+          listen: {
+            ID_Album: last.albumId,
+            Titulo_Album: last.titulo,
+            Artista: last.artista,
+            Comentario: last.comentario
+          }
+        });
+      }
+    };
+
+
+    const _origSaveConcert = saveConcert;
+    saveConcert = function(e) {
+      const idBefore = $('c-id').value;
+      const isEdit = Boolean(idBefore);
+      _origSaveConcert(e);
+      const record = idBefore
+        ? state.concerts.find((x) => x.id === idBefore)
+        : state.concerts[0];
+      if (record && typeof pushToSheets === 'function') {
+        pushToSheets({
+          action: isEdit ? 'updateConcert' : 'addConcert',
+          sheet: 'Conciertos',
+          concert: {
+            ID_Concierto: record.id,
+            Artista: record.artista,
+            Gira: record.gira,
+            Venue: record.venue,
+            Fecha: record.fecha,
+            Hora: record.hora,
+            Acabado: record.acabado,
+            Imagen_URL: record.imagen,
+            Setlist: JSON.stringify(record.setlist || [])
+          }
+        });
+      }
+    };
+
+    const _origDeleteAlbum = deleteAlbum;
+    deleteAlbum = function(albumId) {
+      _origDeleteAlbum(albumId);
+      pushToSheets({ action: 'deleteAlbum', id: albumId });
+    };
+
+    if (typeof syncFromSheets === 'function') { syncFromSheets(true); }
   </script>
 </body>
 </html>
